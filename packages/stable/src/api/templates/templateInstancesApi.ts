@@ -5,8 +5,8 @@ import {
   type CursorAndAsyncIterator,
   type ExternalId,
 } from '@cognite/sdk-core';
-import fromPairs from 'lodash/fromPairs';
-import toPairs from 'lodash/toPairs';
+import fromPairs from 'lodash/fromPairs.js';
+import toPairs from 'lodash/toPairs.js';
 import {
   ConstantResolver,
   type ExternalTemplateInstance,

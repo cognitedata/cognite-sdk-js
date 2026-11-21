@@ -1,6 +1,6 @@
 // Copyright 2020 Cognite AS
 
-import some from 'lodash/some';
+import some from 'lodash/some.js';
 
 import type { HttpMethod, HttpResponse } from './basicHttpClient';
 import type { RetryableHttpRequest } from './retryableHttpClient';

@@ -1,4 +1,4 @@
-import isEqual from 'lodash/isEqual';
+import isEqual from 'lodash/isEqual.js';
 import * as ts from 'typescript';
 
 const targetMemberNames = new Set(['items', 'nextCursor']);

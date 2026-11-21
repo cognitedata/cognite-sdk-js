@@ -1,6 +1,6 @@
 // Copyright 2020 Cognite AS
 
-import isFunction from 'lodash/isFunction';
+import isFunction from 'lodash/isFunction.js';
 import { sleepPromise } from '../utils';
 import {
   BasicHttpClient,
