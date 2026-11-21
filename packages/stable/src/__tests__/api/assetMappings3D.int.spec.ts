@@ -1,14 +1,14 @@
 // Copyright 2020 Cognite AS
 
+import { assert, afterAll, beforeAll, describe, expect, test } from 'vitest';
+import type CogniteClient from '../../cogniteClient';
 import type {
   Asset,
   AssetMapping3D,
   Model3D,
   Node3D,
   Revision3D,
-} from 'stable/src/types';
-import { assert, afterAll, beforeAll, describe, expect, test } from 'vitest';
-import type CogniteClient from '../../cogniteClient';
+} from '../../types';
 import { setupLoggedInClient } from '../testUtils';
 
 const { fail } = assert;

@@ -1,12 +1,12 @@
 // Copyright 2024 Cognite AS
 
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type CogniteClient from '../../cogniteClient';
 import type {
   DataModelCreate,
   ViewCreateDefinition,
   ViewDefinition,
-} from 'stable/src/types';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type CogniteClient from '../../cogniteClient';
+} from '../../types';
 import {
   deleteOldSpaces,
   randomInt,
