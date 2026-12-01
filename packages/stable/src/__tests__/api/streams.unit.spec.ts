@@ -51,19 +51,38 @@ describe('Streams unit test', () => {
     },
   };
 
+  const streamsPath = () => `/api/v1/projects/${client.project}/streams`;
+
   test('list templates', async () => {
-    nock(mockBaseUrl)
-      .get(/\/streams\/templates$/)
+    let requestedUri: string | undefined;
+    const scope = nock(mockBaseUrl)
+      .get(`${streamsPath()}/templates`)
       .once()
-      .reply(200, { items: [template] });
+      .reply(200, (uri) => {
+        requestedUri = uri;
+        return { items: [template] };
+      });
 
     const templates = await client.streams.templates.list();
     expect(templates).toEqual([template]);
+    expect(requestedUri).toBe(`${streamsPath()}/templates`);
+    scope.done();
+  });
+
+  test('list templates with no templates returns an empty array', async () => {
+    const scope = nock(mockBaseUrl)
+      .get(`${streamsPath()}/templates`)
+      .once()
+      .reply(200, { items: [] });
+
+    const templates = await client.streams.templates.list();
+    expect(templates).toEqual([]);
+    scope.done();
   });
 
   test('retrieve with statistics returns maxUniquePropertiesWithData', async () => {
-    nock(mockBaseUrl)
-      .get(/\/streams\/my_stream$/)
+    const scope = nock(mockBaseUrl)
+      .get(`${streamsPath()}/my_stream`)
       .query({ includeStatistics: 'true' })
       .once()
       .reply(200, {
@@ -91,5 +110,6 @@ describe('Streams unit test', () => {
       provisioned: 1000,
       consumed: 5,
     });
+    scope.done();
   });
 });
