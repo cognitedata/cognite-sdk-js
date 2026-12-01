@@ -1,0 +1,17 @@
+{
+  "service": "streams",
+  "snapshot": {
+    "path": "packages/stable/src/api/streams/.cognite-openapi-snapshot.json"
+  },
+  "filter": {
+    "serviceName": "streams",
+    "relevantReferenceNames": [
+      "StreamRequestItem",
+      "StreamResponseItem",
+      "StreamTemplateResponseItem"
+    ]
+  },
+  "inlinedSchemas": {
+    "autoNameRequest": true
+  }
+}
