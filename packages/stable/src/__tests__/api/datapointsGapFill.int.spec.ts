@@ -96,4 +96,19 @@ describe('Datapoints gap filling integration test', () => {
       ]);
     });
   });
+
+  test('rejects a fill limit shorter than the granularity', async () => {
+    await expect(
+      client.timeseries.data.retrieve({
+        items: [{ instanceId, fill: { limit: '30m' } }],
+        start: t0,
+        end: t0 + 4 * hour,
+        aggregates: ['interpolation'],
+        granularity: '1h',
+      })
+    ).rejects.toMatchObject({
+      status: 400,
+      message: expect.stringContaining("Fill limit '30m' must be"),
+    });
+  });
 });
