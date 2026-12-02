@@ -222,6 +222,13 @@ describe('Datapoint aggregates unit test', () => {
       expectTypeOf(
         retrieve({ items: [{ instanceId, fill: { limit: '4h' } }] })
       ).resolves.toEqualTypeOf<AnyDatapointAggregates[] | Datapoints[]>();
+      // ...while fill with aggregates still returns aggregates only
+      expectTypeOf(
+        retrieve({
+          items: [{ instanceId, fill: { limit: '4h' } }],
+          aggregates: ['average'],
+        })
+      ).resolves.toEqualTypeOf<AnyDatapointAggregates[]>();
       // A list that may be empty can't be told apart from raw
       const aggregates: Aggregate[] = ['count'];
       expectTypeOf(

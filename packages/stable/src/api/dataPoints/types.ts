@@ -597,7 +597,8 @@ export interface DatapointsFill {
   /**
    * The longest gap between two data points that is still treated as continuous, in the same
    * format as `granularity` but without month units (e.g. '15s', '30m', '6h', '1d').
-   * Must be at least the granularity.
+   * Must be at least the granularity, otherwise the API rejects the query.
+   * @example '6h'
    */
   limit: string;
 }
