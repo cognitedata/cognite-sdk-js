@@ -4,14 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { VisionExtractPostResponse } from '@cognite/sdk';
 import noop from 'lodash/noop';
-import {
-  type MockInstance,
-  beforeAll,
-  describe,
-  expect,
-  test,
-  vi,
-} from 'vitest';
+import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { BETA_FEATURES } from '../../api/vision/visionApi';
 import type CogniteClient from '../../cogniteClient';
 import { setupLoggedInClient } from '../testUtils';
@@ -23,12 +16,12 @@ function readFile(filename: string): Buffer {
 describe('Vision API', () => {
   let TEST_IMAGE_ID = -1;
   let client: CogniteClient;
-  let consoleSpy: MockInstance;
+  let warnCalls: unknown[][];
   let extractJob: VisionExtractPostResponse;
   let extractBetaJob: VisionExtractPostResponse;
 
   beforeAll(async () => {
-    consoleSpy = vi.spyOn(console, 'warn').mockImplementation(noop);
+    const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(noop);
     client = setupLoggedInClient();
     vi.setConfig({ testTimeout: 3 * 60 * 1000 }); // timeout after 3 minutes
 
@@ -60,6 +53,9 @@ describe('Vision API', () => {
     extractBetaJob = await client.vision.extract(BETA_FEATURES, [
       { fileId: TEST_IMAGE_ID },
     ]);
+    // Vitest 5 no longer keeps a spy created in beforeAll for the tests, so
+    // record its calls here.
+    warnCalls = [...consoleSpy.mock.calls];
   });
 
   test('extract', async () => {
@@ -87,9 +83,9 @@ describe('Vision API', () => {
     const metadata = client.getMetadata(extractBetaJob);
     expect(metadata).toBeDefined();
     expect(metadata?.status).toEqual(200);
-    expect(consoleSpy).toBeCalledWith(
-      `Features '${BETA_FEATURES}' are in beta and are still in development`
-    );
+    expect(warnCalls).toContainEqual([
+      `Features '${BETA_FEATURES}' are in beta and are still in development`,
+    ]);
     // Only care that the job is queued with the correct feature. The other
     // properties are checked for in the test above.
     expect(extractBetaJob.status).toEqual('Queued');
