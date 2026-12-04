@@ -13,6 +13,13 @@ export default defineConfig({
     // here, per package, because lerna runs vitest from each package directory.
     testTimeout: 25_000,
     hookTimeout: 30_000,
+    coverage: {
+      // Vitest 4+ only reports files that a test loads, so untested files would
+      // silently drop out of the denominator. Listing the sources keeps the
+      // reported coverage honest.
+      include: ['src/**/*.ts'],
+      exclude: ['**/__tests__/**', '**/*.spec.ts', '**/*.d.ts'],
+    },
   },
   plugins: [
     dts({
@@ -28,7 +35,7 @@ export default defineConfig({
     lib: {
       formats: ['es', 'cjs'],
       // Could also be a dictionary or array of multiple entry points
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: resolve(import.meta.dirname, 'src/index.ts'),
       name: 'index',
       // the proper extensions will be added
       fileName: 'index',
