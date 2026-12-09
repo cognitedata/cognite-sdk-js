@@ -175,6 +175,7 @@ export type {
   StreamResponseItem,
   StreamResponseItemSettings,
   StreamTemplateLimit,
+  StreamTemplateListResponse,
   StreamTemplateResponseItem,
 } from './api/streams/types.gen';
 export type {

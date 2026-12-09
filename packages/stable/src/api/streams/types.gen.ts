@@ -207,6 +207,17 @@ export interface StreamTemplateLimit {
   value: number | string;
 }
 /**
+ * Stream templates response.
+ */
+export interface StreamTemplateListResponse {
+  /**
+   * streamTemplateItems
+   * List of stream templates, sorted by name.
+   *
+   */
+  items: StreamTemplateResponseItem[];
+}
+/**
  * A stream template available in the project.
  */
 export interface StreamTemplateResponseItem {

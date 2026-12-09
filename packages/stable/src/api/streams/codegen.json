@@ -1,13 +1,12 @@
 {
   "service": "streams",
-  "snapshot": {
-    "path": "packages/stable/src/api/streams/.cognite-openapi-snapshot.json"
-  },
   "filter": {
     "serviceName": "streams",
+    "ignore": ["streams/{streamId}/records"],
     "relevantReferenceNames": [
       "StreamRequestItem",
       "StreamResponseItem",
+      "StreamTemplateListResponse",
       "StreamTemplateResponseItem"
     ]
   },
