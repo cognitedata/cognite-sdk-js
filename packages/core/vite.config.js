@@ -19,7 +19,7 @@ export default defineConfig({
     lib: {
       formats: ['es', 'cjs'],
       // Could also be a dictionary or array of multiple entry points
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: resolve(import.meta.dirname, 'src/index.ts'),
       name: 'index',
       // the proper extensions will be added
       fileName: 'index',

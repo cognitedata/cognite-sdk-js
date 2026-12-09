@@ -9,11 +9,17 @@ export default defineConfig({
     // vitest's defaults (5s/10s) are too tight for the integration tests, which
     // wait on eventually consistent CDF endpoints. `vi.setConfig` cannot supply
     // these: it does not apply to a test that has already started, so calls from
-    // `beforeAll` or from inside a test body are silently ignored. These are the
-    // values vitest.workspace.js already declares, which the per-package test
-    // runs (lerna runs vitest from each package directory) never pick up.
+    // `beforeAll` or from inside a test body are silently ignored. They are set
+    // here, per package, because lerna runs vitest from each package directory.
     testTimeout: 25_000,
     hookTimeout: 30_000,
+    coverage: {
+      // Vitest 4+ only reports files that a test loads, so untested files would
+      // silently drop out of the denominator. Listing the sources keeps the
+      // reported coverage honest.
+      include: ['src/**/*.ts'],
+      exclude: ['**/__tests__/**', '**/*.spec.ts', '**/*.d.ts'],
+    },
   },
   plugins: [
     dts({
@@ -29,7 +35,7 @@ export default defineConfig({
     lib: {
       formats: ['es', 'cjs'],
       // Could also be a dictionary or array of multiple entry points
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: resolve(import.meta.dirname, 'src/index.ts'),
       name: 'index',
       // the proper extensions will be added
       fileName: 'index',
