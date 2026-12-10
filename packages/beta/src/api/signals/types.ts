@@ -1,7 +1,7 @@
 // Copyright 2026 Cognite AS
 
 import type { EpochTimestamp } from '@cognite/sdk';
-import type { CogniteExternalId } from '@cognite/sdk-core';
+import type { CogniteExternalId, FilterQuery } from '@cognite/sdk-core';
 
 export type SignalTopicName =
   | 'cognite_integrations'
@@ -116,4 +116,147 @@ export interface SignalSinkRetrieveParams {
 export interface SignalSinkDeleteParams {
   /** Ignore sinks that are not found. */
   ignoreUnknownIds?: boolean;
+}
+
+// Subscriptions
+
+interface SignalSubscriptionFilterBase {
+  /** External ID of the resource to receive signals from, in the service the topic refers to. 1 to 512 characters. */
+  resource?: string;
+  /** Categories of signals to receive. Which exist depends on the topic. */
+  category?: string[];
+  /** Minimum severity of signals to receive. */
+  severity?: SignalSeverity;
+}
+
+export interface SignalIntegrationsFilterProperties {
+  extractorExternalId?: string;
+  extractorVersion?: string;
+  /** Must be set if `startTime` or `endTime` is set. */
+  taskName?: string;
+  startTime?: EpochTimestamp;
+  endTime?: EpochTimestamp;
+}
+
+export interface SignalHostedExtractorsFilterProperties {
+  sourceType?: string;
+  sourceExternalId?: string;
+  destinationExternalId?: string;
+}
+
+export interface SignalSandboxFilterProperties {
+  tag?: string;
+}
+
+export type SignalIntegrationsSubscriptionFilter =
+  SignalSubscriptionFilterBase &
+    SignalIntegrationsFilterProperties & { topic: 'cognite_integrations' };
+
+export type SignalWorkflowsSubscriptionFilter = SignalSubscriptionFilterBase & {
+  topic: 'cognite_workflows';
+};
+
+export type SignalHostedExtractorsSubscriptionFilter =
+  SignalSubscriptionFilterBase &
+    SignalHostedExtractorsFilterProperties & {
+      topic: 'cognite_hosted_extractors';
+    };
+
+export type SignalSandboxSubscriptionFilter = SignalSubscriptionFilterBase &
+  SignalSandboxFilterProperties & { topic: 'cognite_sandbox' };
+
+export type SignalCommentNotificationsSubscriptionFilter =
+  SignalSubscriptionFilterBase & { topic: 'cognite_comment_notifications' };
+
+/**
+ * Selects which signals a subscription receives. Omitted fields match signals
+ * with any value. The `topic` decides which other fields apply.
+ */
+export type SignalSubscriptionFilter =
+  | SignalIntegrationsSubscriptionFilter
+  | SignalWorkflowsSubscriptionFilter
+  | SignalHostedExtractorsSubscriptionFilter
+  | SignalSandboxSubscriptionFilter
+  | SignalCommentNotificationsSubscriptionFilter;
+
+/** The replacement filter for an update. It must fit the topic of the existing subscription, and has no `topic`. */
+export type SignalSubscriptionFilterUpdate = SignalSubscriptionFilterBase &
+  SignalIntegrationsFilterProperties &
+  SignalHostedExtractorsFilterProperties &
+  SignalSandboxFilterProperties;
+
+export interface SignalSubscriptionCreate {
+  externalId: CogniteExternalId;
+  sink: SignalSinkRef;
+  filter: SignalSubscriptionFilter;
+}
+
+export interface SignalSubscription {
+  externalId: CogniteExternalId;
+  sink: SignalConcreteSinkId;
+  filter: SignalSubscriptionFilter;
+  createdTime: EpochTimestamp;
+  lastUpdatedTime: EpochTimestamp;
+}
+
+export interface SignalSubscriptionChange {
+  externalId: CogniteExternalId;
+  update: {
+    filter: { set: SignalSubscriptionFilterUpdate };
+  };
+}
+
+export interface SignalSubscriptionDeleteParams {
+  /** Ignore subscriptions that are not found. */
+  ignoreUnknownIds?: boolean;
+}
+
+/** Matches subscriptions with a `null` value in the field. */
+export interface SignalFilterIsNull {
+  isNull: boolean;
+}
+
+/** Matches a subscription that would match the value, or one with no filter on the field. */
+export type SignalMatch<T> = T | SignalFilterIsNull;
+
+interface SignalSubscriptionQueryBase {
+  resource?: SignalMatch<string>;
+  category?: SignalMatch<string>;
+  severity?: SignalMatch<SignalSeverity>;
+  /** Only subscriptions owned by this sink. */
+  sink?: SignalSinkRef;
+}
+
+/** Without a topic, subscriptions across all topics match. Metadata needs a topic. */
+export type SignalSubscriptionQueryFilter =
+  | SignalSubscriptionQueryBase
+  | (SignalSubscriptionQueryBase & {
+      topic: 'cognite_integrations';
+      metadata?: {
+        extractorExternalId?: SignalMatch<string>;
+        extractorVersion?: SignalMatch<string>;
+        taskName?: SignalMatch<string>;
+        startTime?: SignalMatch<EpochTimestamp>;
+        endTime?: SignalMatch<EpochTimestamp>;
+      };
+    })
+  | (SignalSubscriptionQueryBase & { topic: 'cognite_workflows' })
+  | (SignalSubscriptionQueryBase & {
+      topic: 'cognite_hosted_extractors';
+      metadata?: {
+        sourceType?: SignalMatch<string>;
+        sourceExternalId?: SignalMatch<string>;
+        destinationExternalId?: SignalMatch<string>;
+      };
+    })
+  | (SignalSubscriptionQueryBase & {
+      topic: 'cognite_sandbox';
+      metadata?: { tag?: SignalMatch<string> };
+    })
+  | (SignalSubscriptionQueryBase & {
+      topic: 'cognite_comment_notifications';
+    });
+
+export interface SignalSubscriptionFilterQuery extends FilterQuery {
+  filter?: SignalSubscriptionQueryFilter;
 }
