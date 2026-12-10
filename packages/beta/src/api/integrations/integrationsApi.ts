@@ -8,8 +8,10 @@ import type {
   FilterQuery,
   MetadataMap,
 } from '@cognite/sdk-core';
+import { IntegrationConfigAPI } from './integrationConfigApi';
 import { IntegrationErrorsAPI } from './integrationErrorsApi';
 import { IntegrationResourceAPI } from './integrationResourceApi';
+import { IntegrationTasksAPI } from './integrationTasksApi';
 import type {
   Integration,
   IntegrationChange,
@@ -17,15 +19,32 @@ import type {
 } from './types';
 
 export class IntegrationsAPI extends IntegrationResourceAPI<Integration> {
+  private readonly tasksApi: IntegrationTasksAPI;
+  private readonly configApi: IntegrationConfigAPI;
   private readonly errorsApi: IntegrationErrorsAPI;
 
   /** @hidden */
   constructor(resourcePath: string, ...args: [CDFHttpClient, MetadataMap]) {
     super(resourcePath, ...args);
+    this.tasksApi = new IntegrationTasksAPI(resourcePath, ...args);
+    this.configApi = new IntegrationConfigAPI(
+      `${resourcePath}/config`,
+      ...args
+    );
     this.errorsApi = new IntegrationErrorsAPI(
       `${resourcePath}/errors`,
       ...args
     );
+  }
+
+  /** Task history and incremental sync. */
+  public get tasks() {
+    return this.tasksApi;
+  }
+
+  /** Versioned configuration revisions. */
+  public get config() {
+    return this.configApi;
   }
 
   /** Errors reported by integration tasks. */
