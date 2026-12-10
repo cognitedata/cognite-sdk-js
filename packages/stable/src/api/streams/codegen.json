@@ -1,0 +1,16 @@
+{
+  "service": "streams",
+  "filter": {
+    "serviceName": "streams",
+    "ignore": ["streams/{streamId}/records"],
+    "relevantReferenceNames": [
+      "StreamRequestItem",
+      "StreamResponseItem",
+      "StreamTemplateListResponse",
+      "StreamTemplateResponseItem"
+    ]
+  },
+  "inlinedSchemas": {
+    "autoNameRequest": true
+  }
+}

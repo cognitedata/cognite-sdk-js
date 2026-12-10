@@ -2499,6 +2499,41 @@
         ]
       }
     },
+    "/streams/templates": {
+      "get": {
+        "tags": [
+          "Streams"
+        ],
+        "summary": "List stream templates",
+        "description": "\n\n> **Required capabilities:** `streamsAcl:READ`\n\nList the stream templates that can be used for creating streams in the project,\ntogether with the limits and lifecycle settings streams created from each template will get.\n\nOnly templates the project is allowed to create at least one stream from are returned.\nTemplates with no streams provisioned for the project are not included.\nThe templates are sorted by name.\n",
+        "operationId": "listStreamTemplates",
+        "x-capability": [
+          "streamsAcl:READ"
+        ],
+        "responses": {
+          "200": {
+            "description": "List of stream templates.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamTemplateListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "Python",
+            "label": "Python SDK",
+            "source": "res = client.data_modeling.streams.templates.list()\n"
+          }
+        ]
+      }
+    },
     "/streams/{streamId}": {
       "get": {
         "tags": [
@@ -2544,64 +2579,6 @@
             "lang": "Python",
             "label": "Python SDK",
             "source": "res = client.data_modeling.streams.retrieve(\"my-stream\")\n\nres = client.data_modeling.streams.retrieve(\"my-stream\", include_statistics=True)\n"
-          }
-        ]
-      },
-      "delete": {
-        "tags": [
-          "Streams"
-        ],
-        "summary": "Delete stream (DEPRECATED)",
-        "description": "\n\n> **Required capabilities:** `streamsAcl:DELETE`\n\n**DEPRECATED**: This endpoint is no longer supported and returns HTTP 410 Gone.\nPlease use `POST /streams/delete` instead.\n",
-        "operationId": "deleteStream",
-        "deprecated": true,
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/StreamId"
-          }
-        ],
-        "x-capability": [
-          "streamsAcl:DELETE"
-        ],
-        "responses": {
-          "410": {
-            "description": "This endpoint is deprecated and no longer supported.\nPlease use POST /streams/delete instead.\n",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "error"
-                  ],
-                  "properties": {
-                    "error": {
-                      "type": "object",
-                      "required": [
-                        "code",
-                        "message"
-                      ],
-                      "properties": {
-                        "code": {
-                          "type": "integer",
-                          "example": 410
-                        },
-                        "message": {
-                          "type": "string",
-                          "example": "This endpoint is deprecated and no longer supported. Please use POST /streams/delete instead with body: {\"items\": [{\"externalId\": \"your-stream-id\"}]}"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-code-samples": [
-          {
-            "lang": "Python",
-            "label": "Python SDK",
-            "source": "# Deprecated: this endpoint returns HTTP 410 Gone.\n# Use client.data_modeling.streams.delete(...) / POST /streams/delete instead.\n"
           }
         ]
       }
@@ -41553,6 +41530,15 @@
               }
             ]
           },
+          "maxUniquePropertiesWithData": {
+            "title": "maxUniquePropertiesWithData",
+            "description": "Maximum number of unique properties with data that can be stored in the stream.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StreamLimit"
+              }
+            ]
+          },
           "maxFilteringInterval": {
             "type": "string",
             "title": "maxFilteringInterval",
@@ -41576,7 +41562,7 @@
           "consumed": {
             "type": "number",
             "title": "consumed",
-            "description": "Amount of resource consumed.\n\nThis value will be returned only in a Retrieve stream response,\nand only if ```includeStatistics``` request parameter is ```true```.\nCurrently, this value is available for ```maxRecordsTotal``` and\n```maxGigaBytesTotal``` limits only.\n",
+            "description": "Amount of resource consumed.\n\nThis value will be returned only in a Retrieve stream response,\nand only if ```includeStatistics``` request parameter is ```true```.\nCurrently, this value is available for ```maxRecordsTotal```,\n```maxGigaBytesTotal``` and ```maxUniquePropertiesWithData``` limits only.\n",
             "example": 999
           }
         }
@@ -99423,6 +99409,137 @@
       },
       "RuleSetSemanticVersionExtendedDescription": {
         "description": "The semantic version of this rule set version. Together, the rule set external id (in the request path)\nand the semantic version uniquely identifies this rule set version. Note that even if a rule set version\nis deleted, its semantic version may never be reused within its owning rule set.\nWe currently use a simplified version of what is described at [semver.org](https://semver.org/),\nonly allowing `major.minor.patch` with up to four digits in each.\n"
+      },
+      "StreamTemplateLimit": {
+        "type": "object",
+        "title": "streamTemplateLimit",
+        "description": "A single limit or lifecycle setting of a stream template.\n",
+        "required": [
+          "type",
+          "name",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "type",
+            "description": "Kind of setting. Currently always `fixed`.\n",
+            "example": "fixed"
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "Human-readable description of the setting.\n",
+            "example": "Maximum total number of records"
+          },
+          "value": {
+            "title": "value",
+            "description": "Value of the setting. A number for counts and sizes, or a string for durations.\nDurations are ISO-8601 formatted (for example `PT168H`), or `infinity` when unbounded.\n",
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "example": 50000000
+          }
+        }
+      },
+      "StreamTemplateListResponse": {
+        "type": "object",
+        "title": "streamTemplateListResponse",
+        "description": "Stream templates response.\n",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "title": "streamTemplateItems",
+            "description": "List of stream templates, sorted by name.\n",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/StreamTemplateResponseItem"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "StreamTemplateResponseItem": {
+        "type": "object",
+        "title": "streamTemplateResponseItem",
+        "description": "A stream template available in the project.\n",
+        "required": [
+          "name",
+          "type",
+          "maxStreams",
+          "settings"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "Template name. Use it as `settings.template.name` when creating a stream.\n",
+            "example": "BasicArchive"
+          },
+          "type": {
+            "type": "string",
+            "title": "type",
+            "description": "Type of the streams created from this template.\nSee the `type` property of a stream for details on the differences between the types.\n",
+            "enum": [
+              "Immutable",
+              "Mutable"
+            ],
+            "example": "Immutable"
+          },
+          "maxStreams": {
+            "type": "object",
+            "title": "maxStreams",
+            "description": "Number of streams that can be created from this template.\n",
+            "required": [
+              "provisioned"
+            ],
+            "properties": {
+              "provisioned": {
+                "type": "integer",
+                "title": "provisioned",
+                "description": "Maximum number of active streams granted for this project.\n",
+                "example": 2
+              }
+            }
+          },
+          "settings": {
+            "type": "object",
+            "title": "settings",
+            "description": "Settings streams created from this template will get.\n",
+            "required": [
+              "limits",
+              "lifecycle"
+            ],
+            "properties": {
+              "limits": {
+                "type": "object",
+                "title": "limits",
+                "description": "Limits keyed by identifier. Which limits are present depends on the template type.\nKnown identifiers include `maxRecordsTotal`, `maxGigaBytesTotal`, `recordsIngestedPer10m`,\n`ingestionThroughputGigabytesPer10m`, `readingThroughputGigabytesPer10m`,\n`uniquePropertiesWithData`, `recordsUpdatedOrDeleted10m` (mutable streams only) and\n`maxFilteringInterval` (immutable streams only). New identifiers may be added.\n",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/StreamTemplateLimit"
+                }
+              },
+              "lifecycle": {
+                "type": "object",
+                "title": "lifecycle",
+                "description": "Lifecycle settings keyed by identifier. Known identifiers include `retainedAfterSoftDelete`\nand `dataDeletedAfter` (immutable streams only). New identifiers may be added.\n",
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/StreamTemplateLimit"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "parameters": {
