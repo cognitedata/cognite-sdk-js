@@ -260,3 +260,96 @@ export type SignalSubscriptionQueryFilter =
 export interface SignalSubscriptionFilterQuery extends FilterQuery {
   filter?: SignalSubscriptionQueryFilter;
 }
+
+// Signals
+
+export interface SignalIntegrationMetadata {
+  extractorExternalId?: string;
+  extractorVersion?: string;
+  /** The task the signal is about. */
+  taskName?: string;
+  startTime?: EpochTimestamp;
+  endTime?: EpochTimestamp;
+}
+
+export interface SignalWorkflowMetadata {
+  executionStartTime?: string;
+  executionEndTime?: string;
+  triggerAttemptFailTime?: string;
+  /** The trigger that failed. */
+  triggerExternalId?: string;
+}
+
+export interface SignalHostedExtractorsMetadata {
+  sourceType?: string;
+  sourceExternalId?: string;
+  destinationExternalId?: string;
+}
+
+export interface SignalSandboxMetadata {
+  /** Arbitrary tag that subscriptions can filter on. */
+  tag?: string;
+  detail?: string;
+}
+
+export interface SignalCommentNotificationsMetadata {
+  activityName?: string;
+  planId?: string;
+  canvasId?: string;
+  activityExternalId?: string;
+  /** Page the comment was written from. */
+  sourceUrl?: string;
+  /** The author is not e-mailed about their own comment. */
+  authorUserIdentifier?: string;
+}
+
+/** Topic-specific metadata. The `topic` of the signal says which shape it has. */
+export type SignalMetadata =
+  | SignalIntegrationMetadata
+  | SignalWorkflowMetadata
+  | SignalHostedExtractorsMetadata
+  | SignalSandboxMetadata
+  | SignalCommentNotificationsMetadata;
+
+export interface Signal {
+  topic: SignalTopicName;
+  sink: SignalSinkRef;
+  externalId: CogniteExternalId;
+  severity: SignalSeverity;
+  /** External ID of the resource the signal is about, in the service the topic refers to. */
+  resourceId: string;
+  category: string;
+  metadata: SignalMetadata;
+  /** A summary or a detailed message. */
+  message: string;
+  details?: string;
+}
+
+export interface SignalListQuery extends FilterQuery {
+  sink: SignalSinkRef;
+  topic?: SignalTopicName;
+  /**
+   * Up to 1000.
+   * @default 100
+   */
+  limit?: number;
+}
+
+export interface SignalSyncRequest {
+  sink: SignalSinkRef;
+  /** Returned by a previous sync. Omit to start from the beginning. Can be stored and reused. */
+  cursor?: string;
+  /**
+   * Up to 1000.
+   * @default 100
+   */
+  limit?: number;
+}
+
+export interface SignalSyncResponse {
+  items: Signal[];
+  /** Always returned. */
+  nextCursor: string;
+  /** If true, another sync with the returned cursor returns more right away. */
+  moreData: boolean;
+}
