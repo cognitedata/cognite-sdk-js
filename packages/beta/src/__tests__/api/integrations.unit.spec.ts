@@ -6,8 +6,10 @@ import { mockBaseUrl } from '../../../../core/src/__tests__/testUtils';
 import type {
   Integration,
   IntegrationChange,
+  IntegrationConfigRevision,
   IntegrationCreate,
   IntegrationErrorRead,
+  IntegrationTaskHistory,
 } from '../../api/integrations/types';
 import type CogniteClient from '../../cogniteClient';
 import { setupMockableClient } from '../testUtils';
@@ -29,6 +31,13 @@ describe('Integrations unit test', () => {
   } satisfies Integration;
 
   const integrationsPath = /\/integrations\/?$/;
+
+  const mockConfig = {
+    externalId: 'my-integration',
+    revision: 3,
+    config: 'logger: {}',
+    createdTime: 1730204346000,
+  } satisfies IntegrationConfigRevision;
 
   beforeEach(() => {
     client = setupMockableClient();
@@ -189,6 +198,114 @@ describe('Integrations unit test', () => {
 
   test('delete without IDs sends no request', async () => {
     expect(await client.integrations.delete([])).toEqual({});
+  });
+
+  describe('tasks', () => {
+    const history = {
+      externalId: 'run-1',
+      taskName: 'my-task',
+      errorCount: 0,
+      warningCount: 1,
+      fatalCount: 0,
+      startTime: 1730204346000,
+    } satisfies IntegrationTaskHistory;
+
+    test('history', async () => {
+      nock(mockBaseUrl)
+        .get(/\/integrations\/history$/)
+        .query({ externalId: 'my-integration', lastPerTask: 'true' })
+        .once()
+        .reply(200, { items: [history], nextCursor: 'next' });
+
+      const response = await client.integrations.tasks.history({
+        externalId: 'my-integration',
+        lastPerTask: true,
+      });
+
+      expect(response.items).toEqual([history]);
+      expect(response.nextCursor).toBe('next');
+    });
+
+    test('sync', async () => {
+      nock(mockBaseUrl)
+        .get(/\/integrations\/sync$/)
+        .query({
+          externalId: 'my-integration',
+          includeErrors: 'true',
+          cursor: 'c1',
+        })
+        .once()
+        .reply(200, { nextCursor: 'c2', moreData: false, errors: [] });
+
+      const response = await client.integrations.tasks.sync({
+        externalId: 'my-integration',
+        includeErrors: true,
+        cursor: 'c1',
+      });
+
+      expect(response).toEqual({
+        nextCursor: 'c2',
+        moreData: false,
+        errors: [],
+      });
+    });
+  });
+
+  describe('config', () => {
+    test('create posts a single object', async () => {
+      const body = { externalId: 'my-integration', config: 'logger: {}' };
+      nock(mockBaseUrl)
+        .post(/\/integrations\/config\/?$/, body)
+        .once()
+        .reply(200, mockConfig);
+
+      const response = await client.integrations.config.create(body);
+
+      expect(response).toEqual(mockConfig);
+    });
+
+    test('retrieve a revision', async () => {
+      nock(mockBaseUrl)
+        .get(/\/integrations\/config\/?$/)
+        .query({ externalId: 'my-integration', revision: '3' })
+        .once()
+        .reply(200, mockConfig);
+
+      const response = await client.integrations.config.retrieve(
+        'my-integration',
+        3
+      );
+
+      expect(response.revision).toBe(3);
+    });
+
+    test('retrieve the latest revision omits the revision parameter', async () => {
+      nock(mockBaseUrl)
+        .get(/\/integrations\/config\/?$/)
+        .query((query) => !('revision' in query))
+        .once()
+        .reply(200, mockConfig);
+
+      const response =
+        await client.integrations.config.retrieve('my-integration');
+
+      expect(response).toEqual(mockConfig);
+    });
+
+    test('listRevisions', async () => {
+      const { config: _config, ...metadata } = mockConfig;
+      nock(mockBaseUrl)
+        .get(/\/integrations\/config\/revisions$/)
+        .query({ externalId: 'my-integration' })
+        .once()
+        .reply(200, { items: [metadata] });
+
+      const response = await client.integrations.config.listRevisions({
+        externalId: 'my-integration',
+      });
+
+      expect(response).toEqual([metadata]);
+    });
   });
 
   describe('errors', () => {

@@ -117,3 +117,76 @@ export interface IntegrationErrorQuery extends FilterQuery {
   /** Errors that ended at or before this time. */
   maxEndTime?: EpochTimestamp;
 }
+
+// Tasks
+
+export interface IntegrationTaskHistory {
+  /** Server-generated ID of this task run, not the integration's external ID. */
+  externalId: string;
+  taskName: string;
+  errorCount: number;
+  warningCount: number;
+  fatalCount: number;
+  message?: string;
+  activeConfigRevision?: IntegrationActiveConfigRevision;
+  startTime: EpochTimestamp;
+  endTime?: EpochTimestamp;
+  sources?: string[];
+  targets?: string[];
+}
+
+export interface IntegrationTaskHistoryQuery extends FilterQuery {
+  /** Only this integration. If left out, all integrations you can access. */
+  externalId?: CogniteExternalId;
+  /** Requires `externalId`. */
+  taskName?: string;
+  /** Return only the last history entry of each task. */
+  lastPerTask?: boolean;
+}
+
+export interface IntegrationSyncQuery extends FilterQuery {
+  externalId: CogniteExternalId;
+  taskName?: string;
+  /** At least one of `includeErrors` and `includeTaskUpdates` must be true. */
+  includeErrors?: boolean;
+  /** At least one of `includeErrors` and `includeTaskUpdates` must be true. */
+  includeTaskUpdates?: boolean;
+  startTime?: EpochTimestamp;
+}
+
+export interface IntegrationSyncResponse {
+  /** Always returned. Pass it back to get only what changed. */
+  nextCursor: string;
+  /** If true, call sync again right away with the returned cursor. */
+  moreData: boolean;
+  history?: IntegrationTaskHistory[];
+  errors?: IntegrationErrorRead[];
+}
+
+// Configuration
+
+export interface IntegrationConfigCreate {
+  externalId: CogniteExternalId;
+  /** Up to 500 characters. */
+  description?: string;
+  /** 1 to 100000 characters. */
+  config: string;
+}
+
+export interface IntegrationConfigRevisionMetadata {
+  externalId: CogniteExternalId;
+  revision: number;
+  description?: string;
+  createdTime: EpochTimestamp;
+  /** Not set for integrations backed by the extraction pipelines API. */
+  lastUpdatedTime?: EpochTimestamp;
+}
+
+export interface IntegrationConfigRevision
+  extends IntegrationConfigRevisionMetadata {
+  config: string;
+}
+
+export interface IntegrationConfigRevisionListQuery extends FilterQuery {
+  externalId?: CogniteExternalId;
+}
