@@ -4,6 +4,7 @@ import { CogniteClient as CogniteClientStable } from '@cognite/sdk';
 import { accessApi } from '@cognite/sdk-core';
 import { version } from '../package.json';
 import { AlertsAPI } from './api/alerts/alertsApi';
+import { IntegrationsAPI } from './api/integrations/integrationsApi';
 import { MonitoringTasksAPI } from './api/monitoringTasks/monitoringTasksApi';
 import { TransformationsExternalDataAPI } from './api/transformations/transformationsExternalDataApi';
 
@@ -30,6 +31,7 @@ class CogniteClientCleaned extends CogniteClientStable {
  */
 export default class CogniteClient extends CogniteClientCleaned {
   private alertsApi?: AlertsAPI;
+  private integrationsApi?: IntegrationsAPI;
   private monitoringTasksApi?: MonitoringTasksAPI;
   private transformationsExternalDataApi?: TransformationsExternalDataAPI;
 
@@ -38,6 +40,10 @@ export default class CogniteClient extends CogniteClientCleaned {
   }
   public get files() {
     return accessApi(this.filesApi);
+  }
+
+  public get integrations() {
+    return accessApi(this.integrationsApi);
   }
 
   public get monitoringTasks() {
@@ -58,6 +64,7 @@ export default class CogniteClient extends CogniteClientCleaned {
     this.httpClient.setDefaultHeader('cdf-version', 'beta');
 
     this.alertsApi = this.apiFactory(AlertsAPI, 'alerts');
+    this.integrationsApi = this.apiFactory(IntegrationsAPI, 'integrations');
     this.monitoringTasksApi = this.apiFactory(
       MonitoringTasksAPI,
       'monitoringtasks'
