@@ -1,10 +1,10 @@
 // Copyright 2026 Cognite AS
 
-import type { MeterConsumptionFilterQuery } from 'alpha/src/types';
 import nock from 'nock';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { mockBaseUrl } from '../../../../core/src/__tests__/testUtils';
 import type CogniteClientAlpha from '../../cogniteClient';
+import type { MeterConsumptionFilterQuery } from '../../types';
 import { setupMockableClient } from '../testUtils';
 
 const epochMs = 1765203279461;

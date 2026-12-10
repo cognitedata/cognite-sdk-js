@@ -1,8 +1,8 @@
+import { beforeAll, describe, expect, test } from 'vitest';
 import type {
   SessionCreateResultItem,
   SessionFilter,
-} from 'stable/src/api/sessions/types';
-import { beforeAll, describe, expect, test } from 'vitest';
+} from '../../api/sessions/types';
 import type CogniteClient from '../../cogniteClient';
 import { runTestWithRetryWhenFailing, setupLoggedInClient } from '../testUtils';
 

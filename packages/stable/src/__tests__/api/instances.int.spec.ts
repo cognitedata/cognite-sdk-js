@@ -1,9 +1,9 @@
 // Copyright 2024 Cognite AS
 
-import type { DebugNotice } from 'stable/src/api/instances/types.gen';
-import type { ViewReference } from 'stable/src/types';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import type { DebugNotice } from '../../api/instances/types.gen';
 import type CogniteClient from '../../cogniteClient';
+import type { ViewReference } from '../../types';
 import { randomInt, setupLoggedInClient } from '../testUtils';
 
 type SpaceDefinition = {
