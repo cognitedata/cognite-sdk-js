@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { mockBaseUrl } from '../../../../core/src/__tests__/testUtils';
 import type {
   Integration,
+  IntegrationAction,
   IntegrationChange,
   IntegrationConfigRevision,
   IntegrationCreate,
@@ -31,6 +32,14 @@ describe('Integrations unit test', () => {
   } satisfies Integration;
 
   const integrationsPath = /\/integrations\/?$/;
+
+  const mockAction = {
+    externalId: 'restart-1',
+    actionName: 'start_my_task',
+    status: 'pending',
+    createdTime: 1730204346000,
+    lastUpdatedTime: 1730204346000,
+  } satisfies IntegrationAction;
 
   const mockConfig = {
     externalId: 'my-integration',
@@ -123,6 +132,46 @@ describe('Integrations unit test', () => {
       await client.integrations.delete([{ externalId: 'my-integration' }], {
         ignoreUnknownIds: true,
       });
+    });
+
+    test('startup', async () => {
+      const request = {
+        externalId: 'my-integration',
+        extractor: { externalId: 'my-extractor' },
+        activeConfigRevision: 'local' as const,
+      };
+      nock(mockBaseUrl)
+        .post(/\/integrations\/startup$/, request)
+        .once()
+        .reply(200, { externalId: 'my-integration', lastConfigRevision: 2 });
+
+      const response = await client.integrations.startup(request);
+
+      expect(response.lastConfigRevision).toBe(2);
+    });
+
+    test('checkin', async () => {
+      const request = {
+        externalId: 'my-integration',
+        taskEvents: [
+          {
+            type: 'started' as const,
+            name: 'my-task',
+            timestamp: 1730204346000,
+          },
+        ],
+      };
+      nock(mockBaseUrl)
+        .post(/\/integrations\/checkin$/, request)
+        .once()
+        .reply(200, {
+          externalId: 'my-integration',
+          pendingActions: [mockAction],
+        });
+
+      const response = await client.integrations.checkin(request);
+
+      expect(response.pendingActions).toEqual([mockAction]);
     });
   });
 
@@ -249,6 +298,123 @@ describe('Integrations unit test', () => {
         errors: [],
       });
     });
+  });
+
+  describe('actions', () => {
+    test('create sends the integration external ID as a query parameter', async () => {
+      const items = [{ externalId: 'restart-1', actionName: 'start_my_task' }];
+      nock(mockBaseUrl)
+        .post(/\/integrations\/actions\/?$/, { items })
+        .query({ externalId: 'my-integration' })
+        .once()
+        .reply(201, { items: [mockAction] });
+
+      const response = await client.integrations.actions.create(
+        'my-integration',
+        items
+      );
+
+      expect(response).toEqual([mockAction]);
+    });
+
+    test('list', async () => {
+      nock(mockBaseUrl)
+        .get(/\/integrations\/actions\/?$/)
+        .query({ externalId: 'my-integration', includeCompleted: 'false' })
+        .once()
+        .reply(200, { items: [mockAction] });
+
+      const response = await client.integrations.actions.list({
+        externalId: 'my-integration',
+        includeCompleted: false,
+      });
+
+      expect(response.items).toEqual([mockAction]);
+    });
+
+    test('retrieve', async () => {
+      nock(mockBaseUrl)
+        .post(/\/integrations\/actions\/byids$/, {
+          items: [{ externalId: 'restart-1' }],
+        })
+        .once()
+        .reply(200, { items: [mockAction] });
+
+      const response = await client.integrations.actions.retrieve([
+        { externalId: 'restart-1' },
+      ]);
+
+      expect(response).toEqual([mockAction]);
+    });
+
+    test('cancel', async () => {
+      const canceled = { ...mockAction, status: 'cancel_pending' };
+      nock(mockBaseUrl)
+        .post(/\/integrations\/actions\/cancel$/, {
+          items: [{ externalId: 'restart-1' }],
+          ignoreUnknownIds: true,
+        })
+        .once()
+        .reply(200, { items: [canceled] });
+
+      const response = await client.integrations.actions.cancel(
+        [{ externalId: 'restart-1' }],
+        { ignoreUnknownIds: true }
+      );
+
+      expect(response[0].status).toBe('cancel_pending');
+    });
+
+    test.each([
+      {
+        name: 'create',
+        chunkSize: 20,
+        path: /\/integrations\/actions\/?$/,
+        makeItem: (i: number) => ({
+          externalId: `item-${i}`,
+          actionName: 'start_my_task',
+        }),
+        call: (items: { externalId: string; actionName: string }[]) =>
+          client.integrations.actions.create('my-integration', items),
+      },
+      {
+        name: 'retrieve',
+        chunkSize: 100,
+        path: /\/integrations\/actions\/byids$/,
+        makeItem: (i: number) => ({ externalId: `item-${i}` }),
+        call: (items: { externalId: string }[]) =>
+          client.integrations.actions.retrieve(items),
+      },
+      {
+        name: 'cancel',
+        chunkSize: 100,
+        path: /\/integrations\/actions\/cancel$/,
+        makeItem: (i: number) => ({ externalId: `item-${i}` }),
+        call: (items: { externalId: string }[]) =>
+          client.integrations.actions.cancel(items),
+      },
+    ])(
+      '$name sends at most $chunkSize items per request',
+      async ({ chunkSize, path, makeItem, call }) => {
+        const items = Array.from({ length: chunkSize + 1 }, (_, i) =>
+          makeItem(i)
+        );
+        const firstChunk = nock(mockBaseUrl)
+          .post(path, (body) => body.items.length === chunkSize)
+          .query(true)
+          .once()
+          .reply(200, { items: [] });
+        const secondChunk = nock(mockBaseUrl)
+          .post(path, (body) => body.items.length === 1)
+          .query(true)
+          .once()
+          .reply(200, { items: [] });
+
+        // biome-ignore lint/suspicious/noExplicitAny: items type varies per case
+        await call(items as any);
+        expect(firstChunk.isDone() && secondChunk.isDone()).toBe(true);
+      }
+    );
   });
 
   describe('config', () => {

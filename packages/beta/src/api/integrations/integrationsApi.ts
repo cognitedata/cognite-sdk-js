@@ -8,6 +8,7 @@ import type {
   FilterQuery,
   MetadataMap,
 } from '@cognite/sdk-core';
+import { IntegrationActionsAPI } from './integrationActionsApi';
 import { IntegrationConfigAPI } from './integrationConfigApi';
 import { IntegrationErrorsAPI } from './integrationErrorsApi';
 import { IntegrationResourceAPI } from './integrationResourceApi';
@@ -15,11 +16,15 @@ import { IntegrationTasksAPI } from './integrationTasksApi';
 import type {
   Integration,
   IntegrationChange,
+  IntegrationCheckin,
+  IntegrationCheckinResponse,
   IntegrationCreate,
+  IntegrationStartup,
 } from './types';
 
 export class IntegrationsAPI extends IntegrationResourceAPI<Integration> {
   private readonly tasksApi: IntegrationTasksAPI;
+  private readonly actionsApi: IntegrationActionsAPI;
   private readonly configApi: IntegrationConfigAPI;
   private readonly errorsApi: IntegrationErrorsAPI;
 
@@ -27,6 +32,10 @@ export class IntegrationsAPI extends IntegrationResourceAPI<Integration> {
   constructor(resourcePath: string, ...args: [CDFHttpClient, MetadataMap]) {
     super(resourcePath, ...args);
     this.tasksApi = new IntegrationTasksAPI(resourcePath, ...args);
+    this.actionsApi = new IntegrationActionsAPI(
+      `${resourcePath}/actions`,
+      ...args
+    );
     this.configApi = new IntegrationConfigAPI(
       `${resourcePath}/config`,
       ...args
@@ -40,6 +49,11 @@ export class IntegrationsAPI extends IntegrationResourceAPI<Integration> {
   /** Task history and incremental sync. */
   public get tasks() {
     return this.tasksApi;
+  }
+
+  /** Remote actions, such as starting or stopping a task. */
+  public get actions() {
+    return this.actionsApi;
   }
 
   /** Versioned configuration revisions. */
@@ -133,5 +147,53 @@ export class IntegrationsAPI extends IntegrationResourceAPI<Integration> {
     params?: IgnoreUnknownIds
   ): Promise<object> => {
     return this.deleteInChunks(ids, params);
+  };
+
+  /**
+   * [Report extractor info](https://api-docs.cognite.com/20230101-beta/tag/Integrations/operation/integration_startup)
+   *
+   * For extractors: report that the extractor started. This closes any
+   * running tasks with an error. Needs the `integrationsAcl:USE` capability.
+   *
+   * ```js
+   * const response = await client.integrations.startup({
+   *   externalId: 'my-integration',
+   *   extractor: { externalId: 'my-extractor', version: '1.0.0' },
+   *   activeConfigRevision: 'local',
+   * });
+   * ```
+   */
+  public startup = async (
+    request: IntegrationStartup
+  ): Promise<IntegrationCheckinResponse> => {
+    const response = await this.post<IntegrationCheckinResponse>(
+      this.url('startup'),
+      { data: request }
+    );
+    return this.addToMapAndReturn(response.data, response);
+  };
+
+  /**
+   * [Check in](https://api-docs.cognite.com/20230101-beta/tag/Integrations/operation/integration_checkin)
+   *
+   * For extractors: call periodically to show the extractor is alive and to
+   * report task events, errors and action updates. Needs the
+   * `integrationsAcl:USE` capability.
+   *
+   * ```js
+   * const { pendingActions } = await client.integrations.checkin({
+   *   externalId: 'my-integration',
+   *   taskEvents: [{ type: 'started', name: 'my-task', timestamp: Date.now() }],
+   * });
+   * ```
+   */
+  public checkin = async (
+    request: IntegrationCheckin
+  ): Promise<IntegrationCheckinResponse> => {
+    const response = await this.post<IntegrationCheckinResponse>(
+      this.url('checkin'),
+      { data: request }
+    );
+    return this.addToMapAndReturn(response.data, response);
   };
 }
