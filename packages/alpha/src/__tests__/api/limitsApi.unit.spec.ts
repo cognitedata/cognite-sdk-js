@@ -1,10 +1,10 @@
 // Copyright 2025 Cognite AS
 
-import type { LimitsFilterQuery } from 'alpha/src/types';
 import nock from 'nock';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { mockBaseUrl } from '../../../../core/src/__tests__/testUtils';
 import type CogniteClientAlpha from '../../cogniteClient';
+import type { LimitsFilterQuery } from '../../types';
 import { setupMockableClient } from '../testUtils';
 
 describe('Limits API unit tests', () => {

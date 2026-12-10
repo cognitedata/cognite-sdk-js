@@ -7,25 +7,25 @@
     }
   },
   "compilerOptions": {
-    "module": "es6",
-    "target": "es5",
+    "module": "esnext",
+    "target": "es2015",
     "declaration": true,
     "strict": true,
     "alwaysStrict": true,
     "sourceMap": true,
     "allowSyntheticDefaultImports": true,
-    "moduleResolution": "node",
-    "downlevelIteration": true,
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "rootDir": "./packages",
     "lib": ["es2015", "dom", "esnext.asynciterable", "es2017.object"],
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitAny": true,
     "resolveJsonModule": true,
     "esModuleInterop": true,
-    "baseUrl": "packages",
     "paths": {
-      "@cognite/sdk-*": ["*/src"],
-      "@cognite/sdk": ["stable/src"]
+      "@cognite/sdk-*": ["./packages/*/src"],
+      "@cognite/sdk": ["./packages/stable/src"]
     }
   },
   "exclude": ["node_modules/"]

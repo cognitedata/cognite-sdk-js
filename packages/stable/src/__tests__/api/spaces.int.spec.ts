@@ -1,8 +1,8 @@
 // Copyright 2024 Cognite AS
 
-import type { SpaceCreateDefinition } from 'stable/src/types';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type CogniteClient from '../../cogniteClient';
+import type { SpaceCreateDefinition } from '../../types';
 import { deleteOldSpaces, randomInt, setupLoggedInClient } from '../testUtils';
 
 describe('Spaces integration test', () => {
