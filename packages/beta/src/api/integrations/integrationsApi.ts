@@ -1,22 +1,22 @@
 // Copyright 2026 Cognite AS
 
 import type { IgnoreUnknownIds } from '@cognite/sdk';
-import {
-  BaseResourceAPI,
-  type CDFHttpClient,
-  type CursorAndAsyncIterator,
-  type ExternalId,
-  type FilterQuery,
-  type MetadataMap,
+import type {
+  CDFHttpClient,
+  CursorAndAsyncIterator,
+  ExternalId,
+  FilterQuery,
+  MetadataMap,
 } from '@cognite/sdk-core';
 import { IntegrationErrorsAPI } from './integrationErrorsApi';
+import { IntegrationResourceAPI } from './integrationResourceApi';
 import type {
   Integration,
   IntegrationChange,
   IntegrationCreate,
 } from './types';
 
-export class IntegrationsAPI extends BaseResourceAPI<Integration> {
+export class IntegrationsAPI extends IntegrationResourceAPI<Integration> {
   private readonly errorsApi: IntegrationErrorsAPI;
 
   /** @hidden */
@@ -48,7 +48,7 @@ export class IntegrationsAPI extends BaseResourceAPI<Integration> {
    * ```
    */
   public create = (items: IntegrationCreate[]): Promise<Integration[]> => {
-    return this.createEndpoint(items);
+    return this.createInChunks(items);
   };
 
   /**
@@ -77,7 +77,7 @@ export class IntegrationsAPI extends BaseResourceAPI<Integration> {
     ids: ExternalId[],
     params?: IgnoreUnknownIds
   ): Promise<Integration[]> => {
-    return this.retrieveEndpoint(ids, params);
+    return this.retrieveInChunks(ids, params);
   };
 
   /**
@@ -95,7 +95,7 @@ export class IntegrationsAPI extends BaseResourceAPI<Integration> {
    * ```
    */
   public update = (changes: IntegrationChange[]): Promise<Integration[]> => {
-    return this.updateEndpoint(changes);
+    return this.updateInChunks(changes);
   };
 
   /**
@@ -109,7 +109,10 @@ export class IntegrationsAPI extends BaseResourceAPI<Integration> {
    * });
    * ```
    */
-  public delete = (ids: ExternalId[], params?: IgnoreUnknownIds) => {
-    return this.deleteEndpoint(ids, params);
+  public delete = (
+    ids: ExternalId[],
+    params?: IgnoreUnknownIds
+  ): Promise<object> => {
+    return this.deleteInChunks(ids, params);
   };
 }
