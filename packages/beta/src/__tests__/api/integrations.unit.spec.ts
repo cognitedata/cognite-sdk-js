@@ -364,6 +364,57 @@ describe('Integrations unit test', () => {
 
       expect(response[0].status).toBe('cancel_pending');
     });
+
+    test.each([
+      {
+        name: 'create',
+        chunkSize: 20,
+        path: /\/integrations\/actions\/?$/,
+        makeItem: (i: number) => ({
+          externalId: `item-${i}`,
+          actionName: 'start_my_task',
+        }),
+        call: (items: { externalId: string; actionName: string }[]) =>
+          client.integrations.actions.create('my-integration', items),
+      },
+      {
+        name: 'retrieve',
+        chunkSize: 100,
+        path: /\/integrations\/actions\/byids$/,
+        makeItem: (i: number) => ({ externalId: `item-${i}` }),
+        call: (items: { externalId: string }[]) =>
+          client.integrations.actions.retrieve(items),
+      },
+      {
+        name: 'cancel',
+        chunkSize: 100,
+        path: /\/integrations\/actions\/cancel$/,
+        makeItem: (i: number) => ({ externalId: `item-${i}` }),
+        call: (items: { externalId: string }[]) =>
+          client.integrations.actions.cancel(items),
+      },
+    ])(
+      '$name sends at most $chunkSize items per request',
+      async ({ chunkSize, path, makeItem, call }) => {
+        const items = Array.from({ length: chunkSize + 1 }, (_, i) =>
+          makeItem(i)
+        );
+        const firstChunk = nock(mockBaseUrl)
+          .post(path, (body) => body.items.length === chunkSize)
+          .query(true)
+          .once()
+          .reply(200, { items: [] });
+        const secondChunk = nock(mockBaseUrl)
+          .post(path, (body) => body.items.length === 1)
+          .query(true)
+          .once()
+          .reply(200, { items: [] });
+
+        // biome-ignore lint/suspicious/noExplicitAny: items type varies per case
+        await call(items as any);
+        expect(firstChunk.isDone() && secondChunk.isDone()).toBe(true);
+      }
+    );
   });
 
   describe('config', () => {

@@ -1,11 +1,11 @@
 // Copyright 2026 Cognite AS
 
-import {
-  BaseResourceAPI,
-  type CursorAndAsyncIterator,
-  type ItemsWrapper,
+import type {
+  CogniteExternalId,
+  CursorAndAsyncIterator,
+  ExternalId,
 } from '@cognite/sdk-core';
-import type { CogniteExternalId, ExternalId } from '@cognite/sdk-core';
+import { IntegrationResourceAPI } from './integrationResourceApi';
 import type {
   IntegrationAction,
   IntegrationActionCreate,
@@ -13,7 +13,7 @@ import type {
   IntegrationActionRetrieveParams,
 } from './types';
 
-export class IntegrationActionsAPI extends BaseResourceAPI<IntegrationAction> {
+export class IntegrationActionsAPI extends IntegrationResourceAPI<IntegrationAction> {
   /**
    * [Create actions](https://api-docs.cognite.com/20230101-beta/tag/Integration-Actions/operation/create_actions)
    *
@@ -26,18 +26,11 @@ export class IntegrationActionsAPI extends BaseResourceAPI<IntegrationAction> {
    * ]);
    * ```
    */
-  public create = async (
+  public create = (
     integrationExternalId: CogniteExternalId,
     items: IntegrationActionCreate[]
   ): Promise<IntegrationAction[]> => {
-    const response = await this.post<ItemsWrapper<IntegrationAction[]>>(
-      this.url(),
-      {
-        data: { items },
-        params: { externalId: integrationExternalId },
-      }
-    );
-    return this.addToMapAndReturn(response.data.items, response);
+    return this.createInChunks(items, { externalId: integrationExternalId });
   };
 
   /**
@@ -69,7 +62,7 @@ export class IntegrationActionsAPI extends BaseResourceAPI<IntegrationAction> {
     ids: ExternalId[],
     params?: IntegrationActionRetrieveParams
   ): Promise<IntegrationAction[]> => {
-    return this.retrieveEndpoint(ids, params);
+    return this.retrieveInChunks(ids, params);
   };
 
   /**
@@ -87,6 +80,6 @@ export class IntegrationActionsAPI extends BaseResourceAPI<IntegrationAction> {
     ids: ExternalId[],
     params?: IntegrationActionRetrieveParams
   ): Promise<IntegrationAction[]> => {
-    return this.retrieveEndpoint(ids, params, this.url('cancel'));
+    return this.retrieveInChunks(ids, params, this.url('cancel'));
   };
 }
