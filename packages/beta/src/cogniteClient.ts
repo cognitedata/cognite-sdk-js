@@ -2,7 +2,9 @@
 
 import { CogniteClient as CogniteClientStable } from '@cognite/sdk';
 import { accessApi } from '@cognite/sdk-core';
-import { version } from '../package.json';
+import packageJson from '../package.json' with { type: 'json' };
+
+const { version } = packageJson;
 import { AlertsAPI } from './api/alerts/alertsApi';
 import { IntegrationsAPI } from './api/integrations/integrationsApi';
 import { MonitoringTasksAPI } from './api/monitoringTasks/monitoringTasksApi';

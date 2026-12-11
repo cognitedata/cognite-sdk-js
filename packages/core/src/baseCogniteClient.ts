@@ -1,7 +1,9 @@
 // Copyright 2020 Cognite AS
 
-import isString from 'lodash/isString';
-import { version } from '../package.json';
+import isString from 'lodash/isString.js';
+import packageJson from '../package.json' with { type: 'json' };
+
+const { version } = packageJson;
 import {
   AUTHORIZATION_HEADER,
   X_CDF_APP_HEADER,

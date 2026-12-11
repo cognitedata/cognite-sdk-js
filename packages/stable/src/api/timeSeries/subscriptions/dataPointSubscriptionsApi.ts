@@ -5,7 +5,7 @@ import {
   type CursorAndAsyncIterator,
   type CursorResponse,
 } from '@cognite/sdk-core';
-import cloneDeepWith from 'lodash/cloneDeepWith';
+import cloneDeepWith from 'lodash/cloneDeepWith.js';
 import type {
   DataPointSubscription,
   DataPointSubscriptionByIdsQuery,
