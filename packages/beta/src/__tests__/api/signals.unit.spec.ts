@@ -83,6 +83,22 @@ describe('Signals unit test', () => {
       expect(response.nextCursor).toBe('next');
     });
 
+    test('narrowing on topic gives the topic-specific metadata', async () => {
+      nock(mockBaseUrl)
+        .post(/\/processes\/signals\/list$/)
+        .once()
+        .reply(200, { items: [mockSignal] });
+
+      const response = await client.signals.list({ sink });
+
+      const [signal] = response.items;
+      if (signal.topic === 'cognite_integrations') {
+        expect(signal.metadata.taskName).toBe('my-task');
+      } else {
+        expect.unreachable('expected an integrations signal');
+      }
+    });
+
     test('sync returns the cursor and the moreData flag', async () => {
       nock(mockBaseUrl)
         .post(/\/processes\/signals\/sync$/, { sink, cursor: 'c1' })

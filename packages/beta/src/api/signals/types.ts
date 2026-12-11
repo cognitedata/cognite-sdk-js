@@ -311,19 +311,50 @@ export type SignalMetadata =
   | SignalSandboxMetadata
   | SignalCommentNotificationsMetadata;
 
-export interface Signal {
-  topic: SignalTopicName;
+interface SignalBase {
   sink: SignalSinkRef;
   externalId: CogniteExternalId;
   severity: SignalSeverity;
   /** External ID of the resource the signal is about, in the service the topic refers to. */
   resourceId: string;
   category: string;
-  metadata: SignalMetadata;
   /** A summary or a detailed message. */
   message: string;
   details?: string;
 }
+
+export interface SignalIntegration extends SignalBase {
+  topic: 'cognite_integrations';
+  metadata: SignalIntegrationMetadata;
+}
+
+export interface SignalWorkflow extends SignalBase {
+  topic: 'cognite_workflows';
+  metadata: SignalWorkflowMetadata;
+}
+
+export interface SignalHostedExtractors extends SignalBase {
+  topic: 'cognite_hosted_extractors';
+  metadata: SignalHostedExtractorsMetadata;
+}
+
+export interface SignalSandbox extends SignalBase {
+  topic: 'cognite_sandbox';
+  metadata: SignalSandboxMetadata;
+}
+
+export interface SignalCommentNotifications extends SignalBase {
+  topic: 'cognite_comment_notifications';
+  metadata: SignalCommentNotificationsMetadata;
+}
+
+/** Narrow on `topic` to get the matching `metadata` shape. */
+export type Signal =
+  | SignalIntegration
+  | SignalWorkflow
+  | SignalHostedExtractors
+  | SignalSandbox
+  | SignalCommentNotifications;
 
 export interface SignalListQuery extends FilterQuery {
   sink: SignalSinkRef;
