@@ -4,6 +4,7 @@ import nock from 'nock';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { mockBaseUrl } from '../../../../core/src/__tests__/testUtils';
 import type {
+  Signal,
   SignalEmailSink,
   SignalSinkCreate,
   SignalSubscription,
@@ -45,9 +46,89 @@ describe('Signals unit test', () => {
     lastUpdatedTime: 1730204346000,
   } satisfies SignalSubscription;
 
+  const mockSignal = {
+    topic: 'cognite_integrations',
+    sink: { type: 'email', externalId: 'ops-team' },
+    externalId: 'signal-1',
+    severity: 'error',
+    resourceId: 'my-integration',
+    category: 'extractor_down',
+    metadata: { taskName: 'my-task', startTime: 1730204346000 },
+    message: 'The extractor stopped reporting',
+  } satisfies Signal;
+
   beforeEach(() => {
     client = setupMockableClient();
     nock.cleanAll();
+  });
+
+  describe('signals', () => {
+    const sink = { type: 'current_user' as const, externalId: 'me' };
+
+    test('list posts the sink, topic, limit and cursor in the body', async () => {
+      const query = {
+        sink,
+        topic: 'cognite_integrations' as const,
+        limit: 500,
+        cursor: 'abc',
+      };
+      nock(mockBaseUrl)
+        .post(/\/processes\/signals\/list$/, query)
+        .once()
+        .reply(200, { items: [mockSignal], nextCursor: 'next' });
+
+      const response = await client.signals.list(query);
+
+      expect(response.items).toEqual([mockSignal]);
+      expect(response.nextCursor).toBe('next');
+    });
+
+    test('narrowing on topic gives the topic-specific metadata', async () => {
+      nock(mockBaseUrl)
+        .post(/\/processes\/signals\/list$/)
+        .once()
+        .reply(200, { items: [mockSignal] });
+
+      const response = await client.signals.list({ sink });
+
+      const [signal] = response.items;
+      if (signal.topic === 'cognite_integrations') {
+        expect(signal.metadata.taskName).toBe('my-task');
+      } else {
+        expect.unreachable('expected an integrations signal');
+      }
+    });
+
+    test('sync returns the cursor and the moreData flag', async () => {
+      nock(mockBaseUrl)
+        .post(/\/processes\/signals\/sync$/, { sink, cursor: 'c1' })
+        .once()
+        .reply(200, {
+          items: [mockSignal],
+          nextCursor: 'c2',
+          moreData: true,
+        });
+
+      const response = await client.signals.sync({ sink, cursor: 'c1' });
+
+      expect(response).toEqual({
+        items: [mockSignal],
+        nextCursor: 'c2',
+        moreData: true,
+      });
+    });
+
+    test('sync without a cursor starts from the beginning', async () => {
+      nock(mockBaseUrl)
+        .post(/\/processes\/signals\/sync$/, { sink })
+        .once()
+        .reply(200, { items: [], nextCursor: 'c1', moreData: false });
+
+      const response = await client.signals.sync({ sink });
+
+      expect(response.items).toEqual([]);
+      expect(response.moreData).toBe(false);
+    });
   });
 
   describe('sinks', () => {
