@@ -20,6 +20,7 @@ import type {
 
 export * from './api/integrations/types';
 export * from './api/rawProfiler/types';
+export * from './api/signals/types';
 export * from './api/transformations/types';
 
 // This file is here mostly to allow apis to import { ... } from '../../types';
