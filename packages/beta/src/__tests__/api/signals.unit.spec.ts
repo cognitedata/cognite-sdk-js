@@ -6,6 +6,9 @@ import { mockBaseUrl } from '../../../../core/src/__tests__/testUtils';
 import type {
   SignalEmailSink,
   SignalSinkCreate,
+  SignalSubscription,
+  SignalSubscriptionChange,
+  SignalSubscriptionCreate,
   SignalTopic,
 } from '../../api/signals/types';
 import type CogniteClient from '../../cogniteClient';
@@ -25,6 +28,22 @@ describe('Signals unit test', () => {
     createdTime: 1730204346000,
     lastUpdatedTime: 1730204346000,
   } satisfies SignalEmailSink;
+
+  const subscriptionBody = {
+    externalId: 'ops-extractor-errors',
+    sink: { type: 'email', externalId: 'ops-team' },
+    filter: {
+      topic: 'cognite_integrations',
+      resource: 'my-integration',
+      severity: 'error',
+    },
+  } satisfies SignalSubscriptionCreate;
+
+  const mockSubscription = {
+    ...subscriptionBody,
+    createdTime: 1730204346000,
+    lastUpdatedTime: 1730204346000,
+  } satisfies SignalSubscription;
 
   beforeEach(() => {
     client = setupMockableClient();
@@ -157,6 +176,136 @@ describe('Signals unit test', () => {
     test('delete without IDs sends no request', async () => {
       expect(await client.signals.sinks.delete([])).toEqual({});
     });
+  });
+
+  describe('subscriptions', () => {
+    test('create', async () => {
+      nock(mockBaseUrl)
+        .post(/\/processes\/signals\/subscriptions\/?$/, {
+          items: [subscriptionBody],
+        })
+        .once()
+        .reply(200, { items: [mockSubscription] });
+
+      const subscriptions = await client.signals.subscriptions.create([
+        subscriptionBody,
+      ]);
+
+      expect(subscriptions).toEqual([mockSubscription]);
+    });
+
+    test('filter posts the filter, limit and cursor in the body', async () => {
+      const query = {
+        filter: {
+          topic: 'cognite_integrations' as const,
+          sink: { type: 'email' as const, externalId: 'ops-team' },
+          metadata: { taskName: { isNull: true } },
+        },
+        limit: 10,
+        cursor: 'abc',
+      };
+      nock(mockBaseUrl)
+        .post(/\/processes\/signals\/subscriptions\/list$/, query)
+        .once()
+        .reply(200, { items: [mockSubscription], nextCursor: 'next' });
+
+      const response = await client.signals.subscriptions.filter(query);
+
+      expect(response.items).toEqual([mockSubscription]);
+      expect(response.nextCursor).toBe('next');
+    });
+
+    test('filter without a query posts an empty body', async () => {
+      nock(mockBaseUrl)
+        .post(/\/processes\/signals\/subscriptions\/list$/, {})
+        .once()
+        .reply(200, { items: [mockSubscription] });
+
+      const response = await client.signals.subscriptions.filter();
+
+      expect(response.items).toEqual([mockSubscription]);
+    });
+
+    test('update', async () => {
+      const changes = [
+        {
+          externalId: 'ops-extractor-errors',
+          update: { filter: { set: { severity: 'warning' as const } } },
+        },
+      ];
+      nock(mockBaseUrl)
+        .post(/\/processes\/signals\/subscriptions\/update$/, {
+          items: changes,
+        })
+        .once()
+        .reply(200, { items: [mockSubscription] });
+
+      const subscriptions = await client.signals.subscriptions.update(changes);
+
+      expect(subscriptions).toEqual([mockSubscription]);
+    });
+
+    test('delete', async () => {
+      nock(mockBaseUrl)
+        .post(/\/processes\/signals\/subscriptions\/delete$/, {
+          items: [{ externalId: 'ops-extractor-errors' }],
+          ignoreUnknownIds: true,
+        })
+        .once()
+        .reply(200, {});
+
+      await client.signals.subscriptions.delete(
+        [{ externalId: 'ops-extractor-errors' }],
+        { ignoreUnknownIds: true }
+      );
+    });
+
+    test.each([
+      {
+        name: 'create',
+        path: /\/processes\/signals\/subscriptions\/?$/,
+        makeItem: (i: number) => ({
+          ...subscriptionBody,
+          externalId: `subscription-${i}`,
+        }),
+        call: (items: SignalSubscriptionCreate[]) =>
+          client.signals.subscriptions.create(items),
+      },
+      {
+        name: 'update',
+        path: /\/processes\/signals\/subscriptions\/update$/,
+        makeItem: (i: number) => ({
+          externalId: `subscription-${i}`,
+          update: { filter: { set: { severity: 'warning' as const } } },
+        }),
+        call: (items: SignalSubscriptionChange[]) =>
+          client.signals.subscriptions.update(items),
+      },
+      {
+        name: 'delete',
+        path: /\/processes\/signals\/subscriptions\/delete$/,
+        makeItem: (i: number) => ({ externalId: `subscription-${i}` }),
+        call: (items: { externalId: string }[]) =>
+          client.signals.subscriptions.delete(items),
+      },
+    ])(
+      '$name sends at most 10 items per request',
+      async ({ path, makeItem, call }) => {
+        const items = Array.from({ length: 11 }, (_, i) => makeItem(i));
+        const firstChunk = nock(mockBaseUrl)
+          .post(path, (body) => body.items.length === 10)
+          .once()
+          .reply(200, { items: [] });
+        const secondChunk = nock(mockBaseUrl)
+          .post(path, (body) => body.items.length === 1)
+          .once()
+          .reply(200, { items: [] });
+
+        // biome-ignore lint/suspicious/noExplicitAny: items type varies per case
+        await call(items as any);
+        expect(firstChunk.isDone() && secondChunk.isDone()).toBe(true);
+      }
+    );
   });
 
   describe('topics', () => {
