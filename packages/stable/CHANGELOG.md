@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [10.23.0](https://github.com/cognitedata/cognite-sdk-js/compare/%40cognite%2Fsdk%4010.22.0...%40cognite%2Fsdk%4010.23.0) (2026-12-11)
+
+### Features
+
+* deprecate client.datapoints and syntheticQuery in favour of client.timeseries ([#1540](https://github.com/cognitedata/cognite-sdk-js/issues/1540)) ([0ad05e1](https://github.com/cognitedata/cognite-sdk-js/commit/0ad05e1a1aa54c1a7c12fb5a3409c60cefaa28a5)), closes [#1521](https://github.com/cognitedata/cognite-sdk-js/issues/1521) [#1513](https://github.com/cognitedata/cognite-sdk-js/issues/1513) [#1513](https://github.com/cognitedata/cognite-sdk-js/issues/1513) [#1580](https://github.com/cognitedata/cognite-sdk-js/issues/1580) [#1583](https://github.com/cognitedata/cognite-sdk-js/issues/1583)
+* **stable:** support gap filling for aggregate datapoint queries ([#1589](https://github.com/cognitedata/cognite-sdk-js/issues/1589)) ([2451acc](https://github.com/cognitedata/cognite-sdk-js/commit/2451acc18bbd10bf9e11c6f48c058e136fd54ec8)), closes [#1542](https://github.com/cognitedata/cognite-sdk-js/issues/1542) [#1547](https://github.com/cognitedata/cognite-sdk-js/issues/1547)
+* **streams:** add stream templates list and maxUniquePropertiesWithData limit ([#1584](https://github.com/cognitedata/cognite-sdk-js/issues/1584)) ([74c4953](https://github.com/cognitedata/cognite-sdk-js/commit/74c49533e76e3dd6e4c7bb67542859310dbc8208)), closes [cognitedata/docs.cognite.com#974](https://github.com/cognitedata/docs.cognite.com/issues/974)
+
+
 # [10.22.0](https://github.com/cognitedata/cognite-sdk-js/compare/%40cognite%2Fsdk%4010.20.0...%40cognite%2Fsdk%4010.22.0) (2026-11-27)
 
 ### Bug Fixes

@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.5.0](https://github.com/cognitedata/cognite-sdk-js/compare/%40cognite%2Fsdk-beta%406.4.4...%40cognite%2Fsdk-beta%406.5.0) (2026-12-11)
+
+### Features
+
+* **integrations:** add actions, startup, and check-in ([#1609](https://github.com/cognitedata/cognite-sdk-js/issues/1609)) ([6f42bf3](https://github.com/cognitedata/cognite-sdk-js/commit/6f42bf3b4f49c778445407102bfedb10c279a561))
+* **integrations:** add create, list, retrieve, update, delete, and error listing ([#1607](https://github.com/cognitedata/cognite-sdk-js/issues/1607)) ([8395411](https://github.com/cognitedata/cognite-sdk-js/commit/839541156addc4d0d26a36ef974821bff31bc3f0))
+* **integrations:** add task history, sync, and config revisions ([#1608](https://github.com/cognitedata/cognite-sdk-js/issues/1608)) ([7b2a97b](https://github.com/cognitedata/cognite-sdk-js/commit/7b2a97bb726f374acd72dabd76b659b29ef5e419))
+
+
 ## [6.4.4](https://github.com/cognitedata/cognite-sdk-js/compare/%40cognite%2Fsdk-beta%406.4.2...%40cognite%2Fsdk-beta%406.4.4) (2026-11-27)
 
 **Note:** Version bump only for package @cognite/sdk-beta
