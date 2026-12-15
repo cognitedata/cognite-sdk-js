@@ -3,7 +3,11 @@
   "name": "@cognite/sdk-codegen",
   "version": "0.0.0-development.1",
   "license": "Apache-2.0",
-  "repository": "cognitedata/cognite-sdk-js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cognitedata/cognite-sdk-js.git",
+    "directory": "packages/codegen"
+  },
   "homepage": "https://github.com/cognitedata/cognite-sdk-js#readme",
   "engines": {
     "node": ">=14"
