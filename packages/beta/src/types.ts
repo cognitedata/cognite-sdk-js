@@ -19,7 +19,6 @@ import type {
 } from '@cognite/sdk-core';
 
 export * from './api/integrations/types';
-export * from './api/rawProfiler/types';
 export * from './api/signals/types';
 export * from './api/transformations/types';
 

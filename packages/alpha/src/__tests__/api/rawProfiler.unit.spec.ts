@@ -3,12 +3,12 @@
 import nock from 'nock';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { mockBaseUrl } from '../../../../core/src/__tests__/testUtils';
-import type CogniteClient from '../../cogniteClient';
+import type CogniteClientAlpha from '../../cogniteClient';
 import type { RawProfile, RawProfileRequest } from '../../types';
 import { setupMockableClient } from '../testUtils';
 
 describe('RAW profiler API unit tests', () => {
-  let client: CogniteClient;
+  let client: CogniteClientAlpha;
   const basePath = /\/api\/v1\/projects\/[^/]+\/profiler\/raw$/;
 
   const sampleProfile: RawProfile = {
@@ -117,7 +117,7 @@ describe('RAW profiler API unit tests', () => {
 
     nock(mockBaseUrl)
       .post(basePath, { database: 'my_db', table: 'my_table' })
-      .matchHeader('cdf-version', 'beta')
+      .matchHeader('cdf-version', '20230101-alpha')
       .once()
       .reply(200, sampleProfile);
 
@@ -135,7 +135,7 @@ describe('RAW profiler API unit tests', () => {
 
     nock(mockBaseUrl)
       .post(basePath, { database: 'my_db', table: 'my_table', limit: 1000 })
-      .matchHeader('cdf-version', 'beta')
+      .matchHeader('cdf-version', '20230101-alpha')
       .once()
       .reply(200, { ...sampleProfile, isComplete: false });
 

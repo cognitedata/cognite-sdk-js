@@ -6,7 +6,6 @@ import { version } from '../package.json';
 import { AlertsAPI } from './api/alerts/alertsApi';
 import { IntegrationsAPI } from './api/integrations/integrationsApi';
 import { MonitoringTasksAPI } from './api/monitoringTasks/monitoringTasksApi';
-import { RawProfilerAPI } from './api/rawProfiler/rawProfilerApi';
 import { SignalsAPI } from './api/signals/signalsApi';
 import { TransformationsExternalDataAPI } from './api/transformations/transformationsExternalDataApi';
 
@@ -35,7 +34,6 @@ export default class CogniteClient extends CogniteClientCleaned {
   private alertsApi?: AlertsAPI;
   private integrationsApi?: IntegrationsAPI;
   private monitoringTasksApi?: MonitoringTasksAPI;
-  private rawProfilerApi?: RawProfilerAPI;
   private signalsApi?: SignalsAPI;
   private transformationsExternalDataApi?: TransformationsExternalDataAPI;
 
@@ -52,10 +50,6 @@ export default class CogniteClient extends CogniteClientCleaned {
 
   public get monitoringTasks() {
     return accessApi(this.monitoringTasksApi);
-  }
-
-  public get rawProfiler() {
-    return accessApi(this.rawProfilerApi);
   }
 
   public get signals() {
@@ -81,7 +75,6 @@ export default class CogniteClient extends CogniteClientCleaned {
       MonitoringTasksAPI,
       'monitoringtasks'
     );
-    this.rawProfilerApi = this.apiFactory(RawProfilerAPI, 'profiler/raw');
     this.signalsApi = this.apiFactory(SignalsAPI, 'processes/signals');
     this.transformationsExternalDataApi = this.apiFactory(
       TransformationsExternalDataAPI,
