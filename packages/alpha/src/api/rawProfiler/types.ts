@@ -45,11 +45,11 @@ export interface RawObjectProfile {
 export interface RawColumnProfile {
   count: number;
   nullCount: number;
-  boolean?: RawBooleanProfile | null;
-  number?: RawNumberProfile | null;
-  string?: RawStringProfile | null;
-  vector?: RawVectorProfile | null;
-  object?: RawObjectProfile | null;
+  boolean: RawBooleanProfile | null;
+  number: RawNumberProfile | null;
+  string: RawStringProfile | null;
+  vector: RawVectorProfile | null;
+  object: RawObjectProfile | null;
 }
 
 export interface RawProfile {

@@ -5,7 +5,7 @@ import type { RawProfile, RawProfileRequest } from './types';
 
 export class RawProfilerAPI extends BaseResourceAPI<RawProfile> {
   /**
-   * Run profiling on a RAW table (`POST /profiler/raw`).
+   * [Profile a table](https://api-docs.cognite.com/20230101-alpha/tag/Raw/operation/profileRawTable)
    *
    * ```js
    * const profile = await client.rawProfiler.profile({

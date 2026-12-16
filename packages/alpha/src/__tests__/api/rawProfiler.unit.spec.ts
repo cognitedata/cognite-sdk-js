@@ -1,5 +1,6 @@
 // Copyright 2026 Cognite AS
 
+import { CogniteError } from '@cognite/sdk-core';
 import nock from 'nock';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { mockBaseUrl } from '../../../../core/src/__tests__/testUtils';
@@ -137,10 +138,51 @@ describe('RAW profiler API unit tests', () => {
       .post(basePath, { database: 'my_db', table: 'my_table', limit: 1000 })
       .matchHeader('cdf-version', '20230101-alpha')
       .once()
+      .reply(200, sampleProfile);
+
+    const profile = await client.rawProfiler.profile(request);
+    expect(profile).toEqual(sampleProfile);
+    expect(profile.isComplete).toBe(true);
+    expect(nock.isDone()).toBe(true);
+  });
+
+  test('profile returns isComplete false when profiling stops early', async () => {
+    const request: RawProfileRequest = {
+      database: 'my_db',
+      table: 'large_table',
+    };
+
+    nock(mockBaseUrl)
+      .post(basePath, { database: 'my_db', table: 'large_table' })
+      .matchHeader('cdf-version', '20230101-alpha')
+      .once()
       .reply(200, { ...sampleProfile, isComplete: false });
 
     const profile = await client.rawProfiler.profile(request);
-    expect(profile).toEqual({ ...sampleProfile, isComplete: false });
+    expect(profile.isComplete).toBe(false);
+    expect(nock.isDone()).toBe(true);
+  });
+
+  test('profile surfaces API errors as CogniteError', async () => {
+    const request: RawProfileRequest = {
+      database: 'missing_db',
+      table: 'missing_table',
+    };
+
+    nock(mockBaseUrl)
+      .post(basePath, { database: 'missing_db', table: 'missing_table' })
+      .matchHeader('cdf-version', '20230101-alpha')
+      .once()
+      .reply(404, {
+        error: {
+          code: 404,
+          message: 'Table not found',
+        },
+      });
+
+    await expect(client.rawProfiler.profile(request)).rejects.toBeInstanceOf(
+      CogniteError
+    );
     expect(nock.isDone()).toBe(true);
   });
 });
