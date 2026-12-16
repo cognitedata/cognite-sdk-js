@@ -6,8 +6,6 @@ import {
   apiUrl,
 } from '@cognite/sdk-core';
 import packageJson from '../package.json' with { type: 'json' };
-
-const { version } = packageJson;
 import { AssetMappings3DAPI } from './api/3d/assetMappings3DApi';
 import { Files3DAPI } from './api/3d/files3DApi';
 import { Models3DAPI } from './api/3d/models3DApi';
@@ -64,6 +62,8 @@ import {
   assertExperimentalEnabled,
 } from './experimental';
 import { retryValidator } from './retryValidator';
+
+const { version } = packageJson;
 
 export default class CogniteClient extends BaseCogniteClient {
   private readonly experimental: ExperimentalOptions;
