@@ -41,6 +41,9 @@ jobs:
       - name: Test snippets
         run: yarn test-snippets
 
+      - name: Smoke test built packages in plain Node
+        run: yarn smoke-node
+
   samples:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest

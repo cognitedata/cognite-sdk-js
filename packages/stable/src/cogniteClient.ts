@@ -5,7 +5,6 @@ import {
   accessApi,
   apiUrl,
 } from '@cognite/sdk-core';
-import { version } from '../package.json';
 import { AssetMappings3DAPI } from './api/3d/assetMappings3DApi';
 import { Files3DAPI } from './api/3d/files3DApi';
 import { Models3DAPI } from './api/3d/models3DApi';
@@ -62,6 +61,10 @@ import {
   assertExperimentalEnabled,
 } from './experimental';
 import { retryValidator } from './retryValidator';
+
+// Replaced at build time by the `define` option in vite.config.js.
+declare const __PACKAGE_VERSION__: string;
+const version = __PACKAGE_VERSION__;
 
 export default class CogniteClient extends BaseCogniteClient {
   private readonly experimental: ExperimentalOptions;

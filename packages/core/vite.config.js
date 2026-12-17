@@ -1,10 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
 const externals = ['cross-fetch', 'lodash'];
 
+const { version } = JSON.parse(
+  readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')
+);
+
 export default defineConfig({
+  // Inline only the version string; importing package.json would embed all of it.
+  define: { __PACKAGE_VERSION__: JSON.stringify(version) },
   plugins: [
     dts({
       exclude: ['**/__tests__/**/*', '**/*.spec.ts'],

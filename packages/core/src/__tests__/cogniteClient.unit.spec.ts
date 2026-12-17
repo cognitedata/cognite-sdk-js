@@ -1,6 +1,8 @@
 // Copyright 2020 Cognite AS
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import nock from 'nock';
 import BaseCogniteClient from '../baseCogniteClient';
 
@@ -392,6 +394,20 @@ describe('CogniteClient', () => {
 
     test('get method', async () => {
       nock(mockBaseUrl).get('/').once().reply(200, []);
+      const response = await client.get('/');
+      expect(response.data).toEqual([]);
+    });
+
+    test('sends the SDK version header from package.json', async () => {
+      const { version } = JSON.parse(
+        readFileSync(resolve(import.meta.dirname, '../../package.json'), 'utf8')
+      );
+      nock(mockBaseUrl, {
+        reqheaders: { 'x-cdp-sdk': `CogniteJavaScriptSDK:${version}-core` },
+      })
+        .get('/')
+        .once()
+        .reply(200, []);
       const response = await client.get('/');
       expect(response.data).toEqual([]);
     });
