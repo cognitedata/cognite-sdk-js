@@ -5,18 +5,18 @@ import { CogniteClient } from '@cognite/sdk';
 import {
   AGENT_CHAT_PATH,
   CDF_ALPHA_VERSION_20230101,
-} from '../../../api/agents/chat/constants';
+} from '../../../api/agentChat/constants';
 
-import type { AgentStreamSession } from '../../../api/agents/chat/agent-stream-session';
-import { createAgentStreamSession } from '../../../api/agents/chat/agent-stream-session';
-import { createSseSource } from '../../../api/agents/chat/create-sse-source';
-import { streamAgentChat } from '../../../api/agents/chat/stream-agent-chat';
+import type { AgentStreamSession } from '../../../api/agentChat/agent-stream-session';
+import { createAgentStreamSession } from '../../../api/agentChat/agent-stream-session';
+import { createSseSource } from '../../../api/agentChat/create-sse-source';
+import { streamAgentChat } from '../../../api/agentChat/stream-agent-chat';
 
-vi.mock(import('../../../api/agents/chat/create-sse-source'), () => ({
+vi.mock(import('../../../api/agentChat/create-sse-source'), () => ({
   createSseSource: vi.fn<typeof createSseSource>(),
 }));
 
-vi.mock(import('../../../api/agents/chat/agent-stream-session'), () => ({
+vi.mock(import('../../../api/agentChat/agent-stream-session'), () => ({
   createAgentStreamSession: vi.fn<typeof createAgentStreamSession>(),
 }));
 

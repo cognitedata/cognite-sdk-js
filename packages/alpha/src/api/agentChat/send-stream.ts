@@ -1,13 +1,13 @@
 import type { CogniteClient } from '@cognite/sdk';
 
-import type { AgentResponseMessage } from './dto/messages';
+import type { AgentResponseMessage } from './types';
 import type {
   AgentChatRequest,
   AgentProgressResponse,
   AgentSessionContextDTO,
-  ClientToolDefinition,
+  CustomClientActionDTO,
   RetentionPolicy,
-} from './dto/session';
+} from './types';
 
 import type { StreamErrorSource } from './agent-stream-session';
 import {
@@ -24,7 +24,7 @@ export type SendStreamInput = {
   /** Action responses from the previous turn (tool confirmations, results, etc.). */
   actions?: AgentActionInput[];
   /** Client-side tool definitions exposed to the agent. */
-  clientTools?: readonly ClientToolDefinition[];
+  clientTools?: CustomClientActionDTO[];
   /** Optional context anchoring the agent's scope (data models, timezone, etc.). */
   contextInformation?: AgentSessionContextDTO;
   /** Cursor from the previous turn to continue a multi-turn conversation. */

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type AgentActionInput,
   buildRequestMessages,
-} from '../../../api/agents/chat/build-request-messages';
+} from '../../../api/agentChat/build-request-messages';
 
 const USER_CONTENT = { type: 'text' as const, text: 'Hello' };
 
@@ -72,24 +72,6 @@ describe(buildRequestMessages, () => {
           content: { type: 'text' },
         },
       },
-      {
-        label: 'clientTool with result but no actionId',
-        action: { type: 'clientTool', result: 'ok' },
-        expected: {
-          role: 'action',
-          type: 'clientTool',
-          content: { type: 'text', text: 'ok' },
-        },
-      },
-      {
-        label: 'clientTool with neither actionId nor result',
-        action: { type: 'clientTool' },
-        expected: {
-          role: 'action',
-          type: 'clientTool',
-          content: { type: 'text' },
-        },
-      },
     ])('$label → flat role:action message', ({ action, expected }) => {
       const result = buildRequestMessages({ actions: [action] });
 
@@ -118,7 +100,7 @@ describe(buildRequestMessages, () => {
       userMessage: USER_CONTENT,
       actions: [
         { type: 'toolConfirmation', actionId: 'a1', status: 'ALLOW' },
-        { type: 'clientTool', result: 'ok' },
+        { type: 'clientTool', actionId: 'c1', result: 'ok' },
       ],
     });
 

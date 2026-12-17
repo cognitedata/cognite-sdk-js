@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createSseSource } from '../../../api/agents/chat/create-sse-source';
+import { createSseSource } from '../../../api/agentChat/create-sse-source';
 
 const encoder = new TextEncoder();
 

@@ -1,7 +1,7 @@
 import type { CogniteClient } from '@cognite/sdk';
 
 import { AGENT_CHAT_PATH, CDF_ALPHA_VERSION_20230101 } from './constants';
-import type { AgentChatRequest } from './dto/session';
+import type { AgentChatRequest } from './types';
 
 import {
   type AgentStreamSession,

@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CogniteClient } from '@cognite/sdk';
 
-import type { AgentResultResponse } from '../../../api/agents/chat/dto/session';
+import type { AgentResultResponse } from '../../../api/agentChat/types';
 
 import type {
   AgentStreamCallbacks,
   AgentStreamSession,
-} from '../../../api/agents/chat/agent-stream-session';
-import { sendStream } from '../../../api/agents/chat/send-stream';
-import type { streamAgentChat } from '../../../api/agents/chat/stream-agent-chat';
+} from '../../../api/agentChat/agent-stream-session';
+import { sendStream } from '../../../api/agentChat/send-stream';
+import type { streamAgentChat } from '../../../api/agentChat/stream-agent-chat';
 
 function makeSessionMock() {
   const cbs: Partial<AgentStreamCallbacks> = {};
@@ -166,7 +166,7 @@ describe(sendStream, () => {
     const onMessageComplete = vi.fn();
     const action = {
       type: 'clientTool' as const,
-      id: 't1',
+      actionId: 't1',
       clientTool: { name: 'tool' },
     };
     const message = {

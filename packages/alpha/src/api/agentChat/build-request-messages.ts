@@ -1,9 +1,9 @@
 import type {
-  AgentChatMessageClientToolActionDTO,
-  AgentChatMessageToolConfirmationActionDTO,
   AgentChatMessageUserRequestDTO,
   AgentRequestMessage,
-} from './dto/messages';
+  ClientToolCallActionMessageDTO,
+  UserConfirmationResponseDTO,
+} from './types';
 
 /**
  * Inputs describing the action responses to include in a continuation request.
@@ -17,12 +17,12 @@ export type ToolConfirmationActionInput = {
 
 export type ClientToolActionInput = {
   type: 'clientTool';
-  /** Matches `AgentClientToolActionResponse.id` from the prior agent result. */
-  actionId?: string;
+  /** Matches `actionId` of the client tool action in the prior agent result. */
+  actionId: string;
   /** Tool result text. Sent as `content.text` on the wire. */
   result?: string;
   /** Returned on the resulting agent message's `data`, without being shown to the agent. */
-  data?: Record<string, unknown>[];
+  data?: ClientToolCallActionMessageDTO['data'];
 };
 
 export type AgentActionInput =
@@ -70,9 +70,7 @@ export function buildRequestMessages(
 
 function mapActionToMessage(
   action: AgentActionInput
-):
-  | AgentChatMessageClientToolActionDTO
-  | AgentChatMessageToolConfirmationActionDTO {
+): ClientToolCallActionMessageDTO | UserConfirmationResponseDTO {
   switch (action.type) {
     case 'toolConfirmation':
       return {
@@ -85,7 +83,7 @@ function mapActionToMessage(
       return {
         role: 'action',
         type: 'clientTool',
-        ...(action.actionId !== undefined && { actionId: action.actionId }),
+        actionId: action.actionId,
         content: {
           type: 'text',
           ...(action.result !== undefined && { text: action.result }),

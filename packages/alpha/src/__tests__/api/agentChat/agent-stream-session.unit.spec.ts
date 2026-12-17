@@ -2,14 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
   AgentResultResponse,
-  ToolCallProgress,
-} from '../../../api/agents/chat/dto/session';
+  ToolCallProgressDTO,
+} from '../../../api/agentChat/types';
 
-import type { SseSource } from '../../../api/agents/chat/agent-stream-session';
+import type { SseSource } from '../../../api/agentChat/agent-stream-session';
 import {
   SSE_READY_STATE_CLOSED,
   createAgentStreamSession,
-} from '../../../api/agents/chat/agent-stream-session';
+} from '../../../api/agentChat/agent-stream-session';
 
 function makeFakeSource(): SseSource {
   return {
@@ -27,7 +27,7 @@ function makeResultEvent(result: AgentResultResponse): { data: string } {
 
 function makeProgressEvent(
   content: string,
-  toolCall?: ToolCallProgress | null
+  toolCall?: ToolCallProgressDTO | null
 ): { data: string } {
   return {
     data: JSON.stringify({

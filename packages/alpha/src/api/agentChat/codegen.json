@@ -1,0 +1,9 @@
+{
+  "service": "agentChat",
+  "filter": {
+    "serviceName": "ai/agents/chat"
+  },
+  "inlinedSchemas": {
+    "autoNameRequest": true
+  }
+}

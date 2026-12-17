@@ -2,7 +2,7 @@
 import { CogniteClient as CogniteClientStable } from '@cognite/sdk';
 import { accessApi } from '@cognite/sdk-core';
 import { version } from '../package.json';
-import { AgentChatAPI } from './api/agents/chat/agentChatApi';
+import { AgentChatAPI } from './api/agentChat/agentChatApi';
 import { DataDomainsAPI } from './api/dataDomains/dataDomainsApi';
 import { LimitsAPI } from './api/limits/limitsApi';
 import { MeteringAPI } from './api/metering/meteringApi';

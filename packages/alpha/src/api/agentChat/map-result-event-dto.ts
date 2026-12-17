@@ -1,5 +1,5 @@
-import type { AgentResponseMessage } from './dto/messages';
-import type { AgentResultResponse } from './dto/session';
+import type { AgentResponseMessage } from './types';
+import type { AgentResultResponse } from './types';
 
 export type MappedResultEvent = {
   /** True when this is the first turn of a conversation (no prior cursor). */

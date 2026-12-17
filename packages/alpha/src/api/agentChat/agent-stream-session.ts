@@ -1,5 +1,5 @@
-import type { AgentProgressResponse, AgentResultResponse } from './dto/session';
-import { isAgentErrorPayload, isAgentStreamResponse } from './dto/session';
+import type { AgentProgressResponse, AgentResultResponse } from './types';
+import { isAgentErrorPayload, isAgentStreamResponse } from './types';
 
 /** Minimum interface required of an SSE source. */
 export interface SseSource {
