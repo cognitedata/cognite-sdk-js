@@ -31,18 +31,9 @@ export type AgentToolConfirmationActionResponse = {
   };
 };
 
-export type AgentUserSessionActionResponse = {
-  type: 'userSession';
-  actionId: string;
-  toolName: string;
-  toolDescription?: string;
-  toolArguments?: Record<string, unknown>;
-};
-
 /**
  * Action payloads the agent may return alongside a message (tool calls, confirmations, etc.).
  */
 export type AgentActionResponse =
   | AgentToolConfirmationActionResponse
-  | AgentClientToolActionResponse
-  | AgentUserSessionActionResponse;
+  | AgentClientToolActionResponse;

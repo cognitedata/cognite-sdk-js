@@ -1,9 +1,7 @@
-import type { ClientDataDTO } from './dto/instance-data';
 import type {
   AgentChatMessageClientToolActionDTO,
   AgentChatMessageToolConfirmationActionDTO,
   AgentChatMessageUserRequestDTO,
-  AgentChatMessageUserSessionDTO,
   AgentRequestMessage,
 } from './dto/messages';
 
@@ -24,19 +22,12 @@ export type ClientToolActionInput = {
   /** Tool result text. Sent as `content.text` on the wire. */
   result?: string;
   /** Returned on the resulting agent message's `data`, without being shown to the agent. */
-  data?: ClientDataDTO[];
-};
-
-export type UserSessionActionInput = {
-  type: 'userSession';
-  actionId: string;
-  nonce: string;
+  data?: Record<string, unknown>[];
 };
 
 export type AgentActionInput =
   | ToolConfirmationActionInput
-  | ClientToolActionInput
-  | UserSessionActionInput;
+  | ClientToolActionInput;
 
 export type BuildRequestMessagesInput = {
   /** Text message from the user. Required unless this is a pure action continuation. */
@@ -81,8 +72,7 @@ function mapActionToMessage(
   action: AgentActionInput
 ):
   | AgentChatMessageClientToolActionDTO
-  | AgentChatMessageToolConfirmationActionDTO
-  | AgentChatMessageUserSessionDTO {
+  | AgentChatMessageToolConfirmationActionDTO {
   switch (action.type) {
     case 'toolConfirmation':
       return {
@@ -101,13 +91,6 @@ function mapActionToMessage(
           ...(action.result !== undefined && { text: action.result }),
         },
         ...(action.data !== undefined && { data: action.data }),
-      };
-    case 'userSession':
-      return {
-        role: 'action',
-        type: 'userSession',
-        actionId: action.actionId,
-        nonce: action.nonce,
       };
   }
 }

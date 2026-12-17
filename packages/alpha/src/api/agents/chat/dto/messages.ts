@@ -1,6 +1,4 @@
 import type { AgentActionResponse } from './agent-actions';
-import type { ClientDataDTO, DataDTO } from './instance-data';
-import type { AgentReasoning } from './reasoning';
 
 /**
  * User message in a conversation history (text content only).
@@ -17,9 +15,6 @@ export type AgentChatMessageUserRequestDTO = {
  * Action-continuation message for a completed client tool call.
  * `content.text` carries the result string (if any).
  * `data` is attached to the resulting agent message's `data`, not shown to the agent.
- *
- * Mirrors `AgentChatMessageClientToolActionDTO` in `@fusion/ai-services`.
- * Keep in sync if the ai-services contract changes.
  */
 export type AgentChatMessageClientToolActionDTO = {
   role: 'action';
@@ -29,14 +24,11 @@ export type AgentChatMessageClientToolActionDTO = {
     type: 'text';
     text?: string;
   };
-  data?: ClientDataDTO[];
+  data?: Record<string, unknown>[];
 };
 
 /**
  * Action-continuation message for a tool confirmation response.
- *
- * Mirrors `AgentChatMessageToolConfirmationActionDTO` in `@fusion/ai-services`.
- * Keep in sync if the ai-services contract changes.
  */
 export type AgentChatMessageToolConfirmationActionDTO = {
   role: 'action';
@@ -46,27 +38,13 @@ export type AgentChatMessageToolConfirmationActionDTO = {
 };
 
 /**
- * Action-continuation message returning a session nonce to the agent.
- *
- * Mirrors `AgentChatMessageUserSessionDTO` in `@fusion/ai-services`.
- * Keep in sync if the ai-services contract changes.
- */
-export type AgentChatMessageUserSessionDTO = {
-  role: 'action';
-  type: 'userSession';
-  actionId: string;
-  nonce: string;
-};
-
-/**
  * Union of all message types that can be sent to the server in a chat request.
  * Action continuation messages each appear as their own element in `messages[]`.
  */
 export type AgentRequestMessage =
   | AgentChatMessageUserRequestDTO
   | AgentChatMessageClientToolActionDTO
-  | AgentChatMessageToolConfirmationActionDTO
-  | AgentChatMessageUserSessionDTO;
+  | AgentChatMessageToolConfirmationActionDTO;
 
 /**
  * Assistant/agent message in a conversation, including optional data, actions, and reasoning.
@@ -77,8 +55,10 @@ export type AgentResponseMessage = {
     type: 'text';
     text: string;
   };
-  data?: DataDTO[];
+  /** Structured data attached to the message (instances, images, files, ...). Loosely typed for now. */
+  data?: Record<string, unknown>[];
   actions?: AgentActionResponse[];
-  reasoning?: AgentReasoning[];
+  /** Reasoning steps of the agent. Loosely typed for now. */
+  reasoning?: Record<string, unknown>[];
   agentExternalId?: string;
 };

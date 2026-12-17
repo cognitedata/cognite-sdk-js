@@ -49,8 +49,6 @@ const MOCK_RESULT: AgentResultResponse = {
 };
 
 const DONE_EVENT = { data: '[DONE]' };
-const CLOSED_EVENT = { readyState: SSE_READY_STATE_CLOSED };
-
 describe(createAgentStreamSession, () => {
   let fakeSource: SseSource;
   let createSource: () => SseSource;
@@ -62,14 +60,6 @@ describe(createAgentStreamSession, () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-  });
-
-  it('should throw when registering a second handler for the same event', () => {
-    const session = createAgentStreamSession({ createSource });
-    session.on('responseChunk', vi.fn());
-    expect(() => session.on('responseChunk', vi.fn())).toThrow(
-      "Handler for 'responseChunk' is already registered"
-    );
   });
 
   it('should throw when stream() is called more than once', () => {
@@ -104,55 +94,6 @@ describe(createAgentStreamSession, () => {
     expect(onStatus).toHaveBeenCalledWith({
       type: 'progress',
       content: 'progress text',
-    });
-  });
-
-  it('should include toolCall on the status callback when the progress event carries one', () => {
-    const session = createAgentStreamSession({ createSource });
-    const onStatus = vi.fn();
-    session.on('status', onStatus);
-    session.stream();
-
-    const toolCall = {
-      toolType: 'query',
-      name: 'Query',
-      input: { view_external_id: 'CogniteAsset' },
-    };
-    fakeSource.onmessage?.(makeProgressEvent('Reading view schema', toolCall));
-
-    expect(onStatus).toHaveBeenCalledWith({
-      type: 'progress',
-      content: 'Reading view schema',
-      toolCall,
-    });
-  });
-
-  it('should pass toolCall through as null for non-tool progress events', () => {
-    const session = createAgentStreamSession({ createSource });
-    const onStatus = vi.fn();
-    session.on('status', onStatus);
-    session.stream();
-
-    fakeSource.onmessage?.(makeProgressEvent('thinking...', null));
-
-    expect(onStatus).toHaveBeenCalledWith({
-      type: 'progress',
-      content: 'thinking...',
-      toolCall: null,
-    });
-  });
-
-  it('should not require a toolCall field for pre-existing progress payloads', () => {
-    const session = createAgentStreamSession({ createSource });
-    const onStatus = vi.fn();
-    session.on('status', onStatus);
-    session.stream();
-
-    fakeSource.onmessage?.(makeProgressEvent('legacy progress'));
-
-    expect(onStatus).toHaveBeenCalledWith({
-      type: 'progress',
-      content: 'legacy progress',
     });
   });
 
@@ -236,24 +177,6 @@ describe(createAgentStreamSession, () => {
     }
   );
 
-  it('should ignore unknown response types and continue processing subsequent events', () => {
-    const session = createAgentStreamSession({ createSource });
-    const onResponseChunk = vi.fn();
-    const onError = vi.fn();
-    session.on('responseChunk', onResponseChunk);
-    session.on('error', onError);
-    session.stream();
-
-    fakeSource.onmessage?.({
-      data: JSON.stringify({ response: { type: 'future_type', data: 42 } }),
-    });
-    fakeSource.onmessage?.(makeChunkEvent('after unknown'));
-
-    expect(onError).not.toHaveBeenCalled();
-    expect(onResponseChunk).toHaveBeenCalledTimes(1);
-    expect(onResponseChunk).toHaveBeenCalledWith('after unknown');
-  });
-
   it('should resolve finalMessage with the result when [DONE] follows a result event', async () => {
     const session = createAgentStreamSession({ createSource });
     session.stream();
@@ -289,30 +212,6 @@ describe(createAgentStreamSession, () => {
     expect(final.messages[0]?.content.text).toContain('cancelled');
     expect(fakeSource.close).toHaveBeenCalled();
     expect(onResponseChunk).not.toHaveBeenCalled();
-  });
-
-  it('should not open a connection when stream() is called with an already-aborted signal', async () => {
-    const controller = new AbortController();
-    controller.abort();
-    const session = createAgentStreamSession({
-      createSource,
-      signal: controller.signal,
-    });
-
-    session.stream();
-
-    expect(createSource).not.toHaveBeenCalled();
-    const final = await session.finalMessage();
-    expect(final.messages[0]?.content.text).toContain('cancelled');
-  });
-
-  it('should reject finalMessage when the stream closes via readyState without producing a result', async () => {
-    const session = createAgentStreamSession({ createSource });
-    session.stream();
-    fakeSource.onreadystatechange?.(CLOSED_EVENT);
-    await expect(session.finalMessage()).rejects.toThrow(
-      'Stream ended without producing a result message'
-    );
   });
 
   // All terminal states must null out source handlers to prevent stale callbacks

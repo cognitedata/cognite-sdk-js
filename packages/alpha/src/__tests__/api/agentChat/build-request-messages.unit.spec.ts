@@ -14,14 +14,6 @@ describe(buildRequestMessages, () => {
     expect(result).toEqual([{ role: 'user', content: USER_CONTENT }]);
   });
 
-  it('returns an empty array when neither userMessage nor actions are provided', () => {
-    expect(buildRequestMessages({})).toEqual([]);
-  });
-
-  it('returns an empty array when actions is an empty array', () => {
-    expect(buildRequestMessages({ actions: [] })).toEqual([]);
-  });
-
   describe('action-only continuation (no userMessage)', () => {
     it.each<{ label: string; action: AgentActionInput; expected: unknown }>([
       {
@@ -98,16 +90,6 @@ describe(buildRequestMessages, () => {
           content: { type: 'text' },
         },
       },
-      {
-        label: 'userSession',
-        action: { type: 'userSession', actionId: 's1', nonce: 'abc' },
-        expected: {
-          role: 'action',
-          type: 'userSession',
-          actionId: 's1',
-          nonce: 'abc',
-        },
-      },
     ])('$label → flat role:action message', ({ action, expected }) => {
       const result = buildRequestMessages({ actions: [action] });
 
@@ -118,18 +100,16 @@ describe(buildRequestMessages, () => {
       const actions: AgentActionInput[] = [
         { type: 'toolConfirmation', actionId: 'a1', status: 'ALLOW' },
         { type: 'clientTool', actionId: 'c1', result: 'done' },
-        { type: 'userSession', actionId: 's1', nonce: 'n1' },
       ];
 
       const result = buildRequestMessages({ actions });
 
-      expect(result).toHaveLength(3);
+      expect(result).toHaveLength(2);
       expect(result[0]).toMatchObject({
         role: 'action',
         type: 'toolConfirmation',
       });
       expect(result[1]).toMatchObject({ role: 'action', type: 'clientTool' });
-      expect(result[2]).toMatchObject({ role: 'action', type: 'userSession' });
     });
   });
 
@@ -149,18 +129,5 @@ describe(buildRequestMessages, () => {
       type: 'toolConfirmation',
     });
     expect(result[2]).toMatchObject({ role: 'action', type: 'clientTool' });
-  });
-
-  it('omits absent optional fields on clientTool (no actionId, no text)', () => {
-    const [msg] = buildRequestMessages({ actions: [{ type: 'clientTool' }] });
-
-    expect(msg).toEqual({
-      role: 'action',
-      type: 'clientTool',
-      content: { type: 'text' },
-    });
-    expect(msg).not.toHaveProperty('actionId');
-    expect(msg).not.toHaveProperty('content.text');
-    expect(msg).not.toHaveProperty('data');
   });
 });

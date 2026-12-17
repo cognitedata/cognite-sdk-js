@@ -1,11 +1,8 @@
-import type { ViewReferenceDTO } from './instance-data';
 import type { AgentRequestMessage, AgentResponseMessage } from './messages';
 
 /**
  * Definition of a client-side tool the caller exposes to the agent.
  * Sent as top-level `actions` in the request body when present.
- *
- * Mirrors `ClientToolAction` in `@fusion/ai-services`.
  */
 export type ClientToolDefinition = {
   type: 'clientTool';
@@ -21,12 +18,9 @@ export type ClientToolDefinition = {
  * Optional context passed with each request to anchor the agent's scope
  * (data models, instance spaces, timezone, app context, skills, etc.).
  * All fields are optional; undefined fields are omitted from the wire body.
- *
- * Mirrors `AgentSessionContextDTO` in `@fusion/ai-services`.
- * Keep in sync if the ai-services contract changes.
  */
 export type AgentSessionContextDTO = {
-  dataModels?: ViewReferenceDTO[];
+  dataModels?: { space: string; externalId: string; version: string }[];
   instanceSpaces?: string[];
   timeZone?: string;
   appContext?: string;

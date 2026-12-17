@@ -1,9 +1,3 @@
-/** A promise that can be settled from outside. */
-export type Deferred = {
-  promise: Promise<void>;
-  resolve: () => void;
-};
-
 export const SSE_HEADERS = {
   'content-type': 'text/event-stream',
   'cache-control': 'no-cache',
@@ -34,28 +28,6 @@ export function createSseReadableStream(
       for (const payload of payloads) {
         controller.enqueue(sseDataLine(payload));
       }
-      controller.close();
-    },
-  });
-}
-
-/**
- * Emits a single SSE data chunk once `releaseChunk` resolves, then blocks on
- * `releaseClose` before closing. Remaining payloads are never sent — use this
- * to test client-side abort after a partial response without wall-clock delays.
- */
-export function createDeferredPartialSseReadableStream(
-  chunkPayload: string,
-  gates: {
-    releaseChunk: Deferred;
-    releaseClose: Deferred;
-  }
-): ReadableStream<Uint8Array> {
-  return new ReadableStream({
-    async start(controller: ReadableStreamDefaultController<Uint8Array>) {
-      await gates.releaseChunk.promise;
-      controller.enqueue(sseDataLine(chunkPayload));
-      await gates.releaseClose.promise;
       controller.close();
     },
   });
