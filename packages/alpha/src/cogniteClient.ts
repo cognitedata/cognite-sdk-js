@@ -2,6 +2,7 @@
 import { CogniteClient as CogniteClientStable } from '@cognite/sdk';
 import { accessApi } from '@cognite/sdk-core';
 import { version } from '../package.json';
+import { AgentChatAPI } from './api/agents/chat/agentChatApi';
 import { DataDomainsAPI } from './api/dataDomains/dataDomainsApi';
 import { LimitsAPI } from './api/limits/limitsApi';
 import { MeteringAPI } from './api/metering/meteringApi';
@@ -23,6 +24,7 @@ export default class CogniteClientAlpha extends CogniteClientStable {
   private workflowTriggersApi?: WorkflowTriggersAPI;
   private transformationsExternalDataApi?: TransformationsExternalDataAPI;
   private dataDomainsApi?: DataDomainsAPI;
+  private agentChatApi?: AgentChatAPI;
   private rawProfilerApi?: RawProfilerAPI;
 
   public get limits() {
@@ -74,6 +76,15 @@ export default class CogniteClientAlpha extends CogniteClientStable {
     return accessApi(this.dataDomainsApi);
   }
 
+  /**
+   * Streaming chat with Atlas AI agents.
+   *
+   * Alpha: backed by an internal endpoint that may change without notice.
+   */
+  public get agentChat() {
+    return accessApi(this.agentChatApi);
+  }
+
   public get rawProfiler() {
     return accessApi(this.rawProfilerApi);
   }
@@ -100,6 +111,7 @@ export default class CogniteClientAlpha extends CogniteClientStable {
       'transformations/externaldata'
     );
     this.dataDomainsApi = this.apiFactory(DataDomainsAPI, 'datadomains');
+    this.agentChatApi = new AgentChatAPI(this);
     this.rawProfilerApi = this.apiFactory(RawProfilerAPI, 'profiler/raw');
     this.workflowExecutionsApi = new WorkflowExecutionsAPI(
       `${this.projectUrl}/workflows/executions`,
