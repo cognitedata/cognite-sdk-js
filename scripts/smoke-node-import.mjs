@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const root = resolve(import.meta.dirname, '..', 'packages');
@@ -28,7 +29,7 @@ for (const [pkg, { client, suffix }] of Object.entries(packages)) {
   const expected = `${version}${suffix}`;
   try {
     const builds = {
-      ESM: await import(resolve(dir, 'dist/index.js')),
+      ESM: await import(pathToFileURL(resolve(dir, 'dist/index.js')).href),
       CJS: require(resolve(dir, 'dist/index.cjs')),
     };
     for (const [format, exports] of Object.entries(builds)) {

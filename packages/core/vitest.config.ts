@@ -1,14 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
-
-const { version } = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')
-);
+import { versionDefine } from '../../scripts/version-define.js';
 
 export default defineConfig({
   // vitest uses this file instead of vite.config.js, so repeat the build-time define.
-  define: { __PACKAGE_VERSION__: JSON.stringify(version) },
+  define: versionDefine(import.meta.dirname),
   test: {
     environment: 'happy-dom',
     setupFiles: ['./setupTests.ts'],

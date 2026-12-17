@@ -1,17 +1,12 @@
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
+import { versionDefine } from '../../scripts/version-define.js';
 
 const externals = ['@cognite/sdk-core', 'geojson', 'lodash'];
 
-const { version } = JSON.parse(
-  readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')
-);
-
 export default defineConfig({
-  // Inline only the version string; importing package.json would embed all of it.
-  define: { __PACKAGE_VERSION__: JSON.stringify(version) },
+  define: versionDefine(import.meta.dirname),
   test: {
     // vitest's defaults (5s/10s) are too tight for the integration tests, which
     // wait on eventually consistent CDF endpoints. `vi.setConfig` cannot supply
