@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [10.23.1](https://github.com/cognitedata/cognite-sdk-js/compare/%40cognite%2Fsdk%4010.23.0...%40cognite%2Fsdk%4010.23.1) (2026-12-15)
+
+**Note:** Version bump only for package @cognite/sdk
+
+
+
+
+
 # [10.23.0](https://github.com/cognitedata/cognite-sdk-js/compare/%40cognite%2Fsdk%4010.22.0...%40cognite%2Fsdk%4010.23.0) (2026-12-11)
 
 ### Features
