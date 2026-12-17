@@ -2,15 +2,21 @@
   "private": true,
   "name": "@cognite/sdk-template",
   "license": "Apache-2.0",
-  "repository": "cognitedata/cognite-sdk-js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cognitedata/cognite-sdk-js.git",
+    "directory": "packages/template"
+  },
   "homepage": "https://github.com/cognitedata/cognite-sdk-js#readme",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
   "types": "dist/index",
   "exports": {
-    "import": "./dist/index.js",
-    "require": "./dist/index.cjs",
-    "types": "./dist/index.d.ts"
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    }
   },
   "type": "module",
   "version": "0.0.0",
