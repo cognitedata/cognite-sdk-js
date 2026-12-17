@@ -10,6 +10,7 @@ import type {
   SchemaTypePrimitiveContent,
 } from 'swagger-typescript-api-nextgen';
 import cursorAndAsyncIteratorTransformer from './ast_transformer/cursor_and_async_iterator';
+import recursiveRecordTransformer from './ast_transformer/recursive_record';
 import sdkCoreTypesTransformer from './ast_transformer/sdk_core_types';
 import sorterTransformer from './ast_transformer/sorter';
 import { formatWithBiome } from './format';
@@ -131,6 +132,7 @@ export class CodeGen {
   astTransformers = [
     cursorAndAsyncIteratorTransformer,
     sdkCoreTypesTransformer,
+    recursiveRecordTransformer,
     sorterTransformer, // must be last
   ];
 

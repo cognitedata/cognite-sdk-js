@@ -1,0 +1,272 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type {
+  AgentResultResponse,
+  ToolCallProgressDTO,
+} from '../../../api/agentChat/types';
+
+import type { SseSource } from '../../../api/agentChat/agent-stream-session';
+import {
+  SSE_READY_STATE_CLOSED,
+  createAgentStreamSession,
+} from '../../../api/agentChat/agent-stream-session';
+
+function makeFakeSource(): SseSource {
+  return {
+    onmessage: null,
+    onerror: null,
+    onabort: null,
+    onreadystatechange: null,
+    close: vi.fn(),
+  };
+}
+
+function makeResultEvent(result: AgentResultResponse): { data: string } {
+  return { data: JSON.stringify({ response: result }) };
+}
+
+function makeProgressEvent(
+  content: string,
+  toolCall?: ToolCallProgressDTO | null
+): { data: string } {
+  return {
+    data: JSON.stringify({
+      response: { type: 'progress', content, toolCall },
+    }),
+  };
+}
+
+function makeChunkEvent(content: string): { data: string } {
+  return {
+    data: JSON.stringify({ response: { type: 'responseChunk', content } }),
+  };
+}
+
+const MOCK_RESULT: AgentResultResponse = {
+  type: 'result',
+  cursor: 'cursor-1',
+  messages: [{ role: 'agent', content: { type: 'text', text: 'Done.' } }],
+};
+
+const DONE_EVENT = { data: '[DONE]' };
+describe(createAgentStreamSession, () => {
+  let fakeSource: SseSource;
+  let createSource: () => SseSource;
+
+  beforeEach(() => {
+    fakeSource = makeFakeSource();
+    createSource = vi.fn((): SseSource => fakeSource);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('should throw when stream() is called more than once', () => {
+    const session = createAgentStreamSession({ createSource });
+    session.stream();
+    expect(() => session.stream()).toThrow('Stream already started');
+  });
+
+  it('should fire responseChunk only for responseChunk events', () => {
+    const session = createAgentStreamSession({ createSource });
+    const onResponseChunk = vi.fn();
+    session.on('responseChunk', onResponseChunk);
+    session.stream();
+
+    fakeSource.onmessage?.(makeProgressEvent('step 1'));
+    fakeSource.onmessage?.(makeChunkEvent('hello'));
+
+    expect(onResponseChunk).toHaveBeenCalledTimes(1);
+    expect(onResponseChunk).toHaveBeenCalledWith('hello');
+  });
+
+  it('should fire status only for progress events, not responseChunk events', () => {
+    const session = createAgentStreamSession({ createSource });
+    const onStatus = vi.fn();
+    session.on('status', onStatus);
+    session.stream();
+
+    fakeSource.onmessage?.(makeProgressEvent('progress text'));
+    fakeSource.onmessage?.(makeChunkEvent('chunk text'));
+
+    expect(onStatus).toHaveBeenCalledTimes(1);
+    expect(onStatus).toHaveBeenCalledWith({
+      type: 'progress',
+      content: 'progress text',
+    });
+  });
+
+  it('should fire result callback once and resolve finalMessage with the result', async () => {
+    const session = createAgentStreamSession({ createSource });
+    const onResult = vi.fn();
+    session.on('result', onResult);
+    session.stream();
+
+    fakeSource.onmessage?.(makeResultEvent(MOCK_RESULT));
+    fakeSource.onmessage?.(DONE_EVENT);
+
+    const final = await session.finalMessage();
+    expect(onResult).toHaveBeenCalledTimes(1);
+    expect(onResult).toHaveBeenCalledWith(MOCK_RESULT);
+    expect(final).toEqual(MOCK_RESULT);
+  });
+
+  // All four error paths share the same observable contract:
+  // error callback fires → finalMessage rejects → source closed.
+  it.each([
+    {
+      label: 'structured backend error',
+      trigger: (src: SseSource) =>
+        src.onmessage?.({
+          data: JSON.stringify({ error: { message: 'Rate limit exceeded.' } }),
+        }),
+      expectedMessage: 'Rate limit exceeded.',
+      source: 'server',
+    },
+    {
+      // Valid JSON but missing the `response` envelope key.
+      label: 'malformed message envelope',
+      trigger: (src: SseSource) =>
+        src.onmessage?.({ data: JSON.stringify({ somethingElse: true }) }),
+      expectedMessage: 'Unexpected stream message shape:',
+      source: 'transport',
+    },
+    {
+      // Not valid JSON at all — caught before shape checking.
+      label: 'JSON parse failure',
+      trigger: (src: SseSource) =>
+        src.onmessage?.({ data: 'not valid json {{' }),
+      expectedMessage: 'Failed to parse stream message.',
+      source: 'transport',
+    },
+    {
+      label: 'HTTP error response body in wire format',
+      trigger: (src: SseSource) =>
+        src.onerror?.({
+          data: JSON.stringify({
+            error: { message: 'Run already in progress.', code: 409 },
+          }),
+        }),
+      expectedMessage: 'Run already in progress.',
+      source: 'server',
+    },
+    {
+      label: 'source-level onerror',
+      trigger: (src: SseSource) =>
+        src.onerror?.({ data: 'connection refused' }),
+      expectedMessage: 'Agent stream error: connection refused',
+      source: 'transport',
+    },
+  ])(
+    'should fire error callback and reject finalMessage on $label',
+    async ({ trigger, expectedMessage, source }) => {
+      const session = createAgentStreamSession({ createSource });
+      const onError = vi.fn();
+      session.on('error', onError);
+      session.stream();
+
+      trigger(fakeSource);
+
+      await expect(session.finalMessage()).rejects.toThrow(expectedMessage);
+      expect(onError.mock.calls[0]?.[0]).toEqual(
+        expect.stringContaining(expectedMessage)
+      );
+      expect(onError.mock.calls[0]?.[1]).toBe(source);
+      expect(fakeSource.close).toHaveBeenCalled();
+    }
+  );
+
+  it('should resolve finalMessage with the result when [DONE] follows a result event', async () => {
+    const session = createAgentStreamSession({ createSource });
+    session.stream();
+    fakeSource.onmessage?.(makeResultEvent(MOCK_RESULT));
+    fakeSource.onmessage?.(DONE_EVENT);
+    await expect(session.finalMessage()).resolves.toEqual(MOCK_RESULT);
+  });
+
+  it('should reject finalMessage when [DONE] arrives without a prior result event', async () => {
+    const session = createAgentStreamSession({ createSource });
+    session.stream();
+    fakeSource.onmessage?.(DONE_EVENT);
+    await expect(session.finalMessage()).rejects.toThrow(
+      'Stream ended without producing a result message'
+    );
+  });
+
+  it('should resolve finalMessage with cancelled text on mid-stream abort and suppress subsequent events', async () => {
+    const controller = new AbortController();
+    const session = createAgentStreamSession({
+      createSource,
+      signal: controller.signal,
+    });
+    const onResponseChunk = vi.fn();
+    session.on('responseChunk', onResponseChunk);
+    session.stream();
+
+    controller.abort();
+    fakeSource.onmessage?.(makeChunkEvent('too late'));
+
+    const final = await session.finalMessage();
+    expect(final.type).toBe('result');
+    expect(final.messages[0]?.content.text).toContain('cancelled');
+    expect(fakeSource.close).toHaveBeenCalled();
+    expect(onResponseChunk).not.toHaveBeenCalled();
+  });
+
+  // All terminal states must null out source handlers to prevent stale callbacks
+  // (e.g. Firefox fires spurious XHR errors after abort).
+  it.each([
+    {
+      label: '[DONE]',
+      trigger: (src: SseSource) => {
+        src.onmessage?.(makeResultEvent(MOCK_RESULT));
+        src.onmessage?.(DONE_EVENT);
+      },
+    },
+    {
+      label: 'structured backend error',
+      trigger: (src: SseSource) =>
+        src.onmessage?.({
+          data: JSON.stringify({ error: { message: 'err' } }),
+        }),
+    },
+    {
+      label: 'JSON parse error',
+      trigger: (src: SseSource) => src.onmessage?.({ data: 'bad json' }),
+    },
+    {
+      label: 'source onerror',
+      trigger: (src: SseSource) => src.onerror?.({ data: 'transport error' }),
+    },
+    {
+      label: 'source onabort',
+      trigger: (src: SseSource) => src.onabort?.({ data: '' }),
+    },
+    {
+      label: 'readyState CLOSED',
+      trigger: (src: SseSource) =>
+        src.onreadystatechange?.({ readyState: SSE_READY_STATE_CLOSED }),
+    },
+  ])(
+    'should null out source handlers after terminal state: $label',
+    async ({ trigger }) => {
+      const localSource = makeFakeSource();
+      const session = createAgentStreamSession({
+        createSource: vi.fn((): SseSource => localSource),
+      });
+      session.on('error', vi.fn());
+      session.stream();
+
+      trigger(localSource);
+      await Promise.resolve();
+
+      expect(localSource.onmessage).toBeNull();
+      expect(localSource.onerror).toBeNull();
+      expect(localSource.onabort).toBeNull();
+      expect(localSource.onreadystatechange).toBeNull();
+
+      await session.finalMessage().catch(() => {});
+    }
+  );
+});
