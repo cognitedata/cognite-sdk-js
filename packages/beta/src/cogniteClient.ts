@@ -2,12 +2,15 @@
 
 import { CogniteClient as CogniteClientStable } from '@cognite/sdk';
 import { accessApi } from '@cognite/sdk-core';
-import { version } from '../package.json';
 import { AlertsAPI } from './api/alerts/alertsApi';
 import { IntegrationsAPI } from './api/integrations/integrationsApi';
 import { MonitoringTasksAPI } from './api/monitoringTasks/monitoringTasksApi';
 import { SignalsAPI } from './api/signals/signalsApi';
 import { TransformationsExternalDataAPI } from './api/transformations/transformationsExternalDataApi';
+
+// Replaced at build time by the `define` option in vite.config.js.
+declare const __PACKAGE_VERSION__: string;
+const version = __PACKAGE_VERSION__;
 
 class CogniteClientCleaned extends CogniteClientStable {
   // Remove type restrictions

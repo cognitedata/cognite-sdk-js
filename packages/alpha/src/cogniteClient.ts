@@ -1,16 +1,20 @@
 // Copyright 2020 Cognite AS
 import { CogniteClient as CogniteClientStable } from '@cognite/sdk';
 import { accessApi } from '@cognite/sdk-core';
-import { version } from '../package.json';
 import { DataDomainsAPI } from './api/dataDomains/dataDomainsApi';
 import { LimitsAPI } from './api/limits/limitsApi';
 import { MeteringAPI } from './api/metering/meteringApi';
+import { RawProfilerAPI } from './api/rawProfiler/rawProfilerApi';
 import { SimulatorsAPI } from './api/simulators/simulatorsApi';
 import { TransformationsExternalDataAPI } from './api/transformations/transformationsExternalDataApi';
 import { WorkflowExecutionsAPI } from './api/workflows/workflowExecutionsApi';
 import { WorkflowTriggersAPI } from './api/workflows/workflowTriggersApi';
 import { WorkflowVersionsAPI } from './api/workflows/workflowVersionsApi';
 import { WorkflowsAPI } from './api/workflows/workflowsApi';
+
+// Replaced at build time by the `define` option in vite.config.js.
+declare const __PACKAGE_VERSION__: string;
+const version = __PACKAGE_VERSION__;
 
 export default class CogniteClientAlpha extends CogniteClientStable {
   private simulatorsApi?: SimulatorsAPI;
@@ -22,6 +26,7 @@ export default class CogniteClientAlpha extends CogniteClientStable {
   private workflowTriggersApi?: WorkflowTriggersAPI;
   private transformationsExternalDataApi?: TransformationsExternalDataAPI;
   private dataDomainsApi?: DataDomainsAPI;
+  private rawProfilerApi?: RawProfilerAPI;
 
   public get limits() {
     return accessApi(this.limitsApi);
@@ -72,6 +77,10 @@ export default class CogniteClientAlpha extends CogniteClientStable {
     return accessApi(this.dataDomainsApi);
   }
 
+  public get rawProfiler() {
+    return accessApi(this.rawProfilerApi);
+  }
+
   protected initAPIs() {
     super.initAPIs();
 
@@ -94,6 +103,7 @@ export default class CogniteClientAlpha extends CogniteClientStable {
       'transformations/externaldata'
     );
     this.dataDomainsApi = this.apiFactory(DataDomainsAPI, 'datadomains');
+    this.rawProfilerApi = this.apiFactory(RawProfilerAPI, 'profiler/raw');
     this.workflowExecutionsApi = new WorkflowExecutionsAPI(
       `${this.projectUrl}/workflows/executions`,
       `${this.projectUrl}/workflows`,

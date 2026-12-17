@@ -1,10 +1,12 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
+import { versionDefine } from '../../scripts/version-define.js';
 
 const externals = ['@cognite/sdk-core', 'geojson', 'lodash'];
 
 export default defineConfig({
+  define: versionDefine(import.meta.dirname),
   test: {
     // vitest's defaults (5s/10s) are too tight for the integration tests, which
     // wait on eventually consistent CDF endpoints. `vi.setConfig` cannot supply

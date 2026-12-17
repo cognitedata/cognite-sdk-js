@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.5.4](https://github.com/cognitedata/cognite-sdk-js/compare/%40cognite%2Fsdk-core%405.5.3...%40cognite%2Fsdk-core%405.5.4) (2026-12-15)
+
+**Note:** Version bump only for package @cognite/sdk-core
+
+
+
+
+
 ## [5.5.3](https://github.com/cognitedata/cognite-sdk-js/compare/%40cognite%2Fsdk-core%405.5.2...%40cognite%2Fsdk-core%405.5.3) (2026-12-11)
 
 **Note:** Version bump only for package @cognite/sdk-core

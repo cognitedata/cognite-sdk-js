@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.6.0](https://github.com/cognitedata/cognite-sdk-js/compare/%40cognite%2Fsdk-beta%406.5.0...%40cognite%2Fsdk-beta%406.6.0) (2026-12-15)
+
+### Features
+
+* **signals:** add signals list and sync ([#1613](https://github.com/cognitedata/cognite-sdk-js/issues/1613)) ([806b7c2](https://github.com/cognitedata/cognite-sdk-js/commit/806b7c23a92945865b1a623d5426edb15bcb76e0))
+* **signals:** add sink management and topics list ([#1611](https://github.com/cognitedata/cognite-sdk-js/issues/1611)) ([553c4a8](https://github.com/cognitedata/cognite-sdk-js/commit/553c4a8a4b02aa82a5cfe38faa6b13c5fab908fe))
+* **signals:** add subscriptions create, filter, update, and delete ([#1612](https://github.com/cognitedata/cognite-sdk-js/issues/1612)) ([24547c2](https://github.com/cognitedata/cognite-sdk-js/commit/24547c2ae83f209acd10f4b8bc642775637dc0db))
+
+
 # [6.5.0](https://github.com/cognitedata/cognite-sdk-js/compare/%40cognite%2Fsdk-beta%406.4.4...%40cognite%2Fsdk-beta%406.5.0) (2026-12-11)
 
 ### Features
