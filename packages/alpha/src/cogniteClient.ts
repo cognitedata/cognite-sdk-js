@@ -1,7 +1,6 @@
 // Copyright 2020 Cognite AS
 import { CogniteClient as CogniteClientStable } from '@cognite/sdk';
 import { accessApi } from '@cognite/sdk-core';
-import { version } from '../package.json';
 import { DataDomainsAPI } from './api/dataDomains/dataDomainsApi';
 import { LimitsAPI } from './api/limits/limitsApi';
 import { MeteringAPI } from './api/metering/meteringApi';
@@ -12,6 +11,10 @@ import { WorkflowExecutionsAPI } from './api/workflows/workflowExecutionsApi';
 import { WorkflowTriggersAPI } from './api/workflows/workflowTriggersApi';
 import { WorkflowVersionsAPI } from './api/workflows/workflowVersionsApi';
 import { WorkflowsAPI } from './api/workflows/workflowsApi';
+
+// Replaced at build time by the `define` option in vite.config.js.
+declare const __PACKAGE_VERSION__: string;
+const version = __PACKAGE_VERSION__;
 
 export default class CogniteClientAlpha extends CogniteClientStable {
   private simulatorsApi?: SimulatorsAPI;

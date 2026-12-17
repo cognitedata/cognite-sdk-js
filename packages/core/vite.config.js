@@ -1,10 +1,12 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
+import { versionDefine } from '../../scripts/version-define.js';
 
 const externals = ['cross-fetch', 'lodash'];
 
 export default defineConfig({
+  define: versionDefine(import.meta.dirname),
   plugins: [
     dts({
       exclude: ['**/__tests__/**/*', '**/*.spec.ts'],

@@ -139,6 +139,9 @@ jobs:
       - name: Build
         run: yarn build
 
+      - name: Smoke test built packages in plain Node
+        run: yarn smoke-node
+
       - name: Test
         run: |
           if [ "${{ github.event_name }}" == "pull_request" ]; then

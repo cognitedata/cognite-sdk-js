@@ -1,6 +1,9 @@
 import { defineConfig } from 'vitest/config';
+import { versionDefine } from '../../scripts/version-define.js';
 
 export default defineConfig({
+  // vitest uses this file instead of vite.config.js, so repeat the build-time define.
+  define: versionDefine(import.meta.dirname),
   test: {
     environment: 'happy-dom',
     setupFiles: ['./setupTests.ts'],

@@ -1,7 +1,6 @@
 // Copyright 2020 Cognite AS
 
 import isString from 'lodash/isString';
-import { version } from '../package.json';
 import {
   AUTHORIZATION_HEADER,
   X_CDF_APP_HEADER,
@@ -23,6 +22,11 @@ import {
   getBaseUrl,
   projectUrl,
 } from './utils';
+
+// Replaced at build time by the `define` option in vite.config.js.
+declare const __PACKAGE_VERSION__: string;
+const version = __PACKAGE_VERSION__;
+
 export interface ClientOptions {
   /**
    * App identifier (ex: 'FileExtractor')
