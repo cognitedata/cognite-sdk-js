@@ -1,42 +1,54 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
 // Imports every built package in plain Node (ESM and CJS) to catch output that
-// only works through a bundler. Run after `yarn build`.
+// only works through a bundler, builds a client from each build and checks that
+// it reports the exact version from package.json. Run after `yarn build`.
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const root = resolve(import.meta.dirname, '..', 'packages');
+
+// Per package: the exported client class and the suffix of its version string.
+const packages = {
+  core: { client: 'BaseCogniteClient', suffix: '-core' },
+  stable: { client: 'CogniteClient', suffix: '' },
+  alpha: { client: 'CogniteClientAlpha', suffix: '-alpha' },
+  beta: { client: 'CogniteClient', suffix: '-beta' },
+  template: { client: 'CogniteClient', suffix: '-derived' },
+};
+
 let failed = false;
 
-for (const pkg of ['core', 'stable', 'alpha', 'beta', 'template']) {
+for (const [pkg, { client, suffix }] of Object.entries(packages)) {
   const dir = resolve(root, pkg);
   const { name, version } = JSON.parse(
     readFileSync(resolve(dir, 'package.json'), 'utf8')
   );
+  const expected = `${version}${suffix}`;
   try {
-    const esm = await import(resolve(dir, 'dist/index.js'));
-    const cjs = require(resolve(dir, 'dist/index.cjs'));
-    const Client = esm.CogniteClientAlpha ?? esm.CogniteClient;
-    if (Client) {
-      const client = new Client({
+    const builds = {
+      ESM: await import(resolve(dir, 'dist/index.js')),
+      CJS: require(resolve(dir, 'dist/index.cjs')),
+    };
+    for (const [format, exports] of Object.entries(builds)) {
+      const Client = exports[client];
+      if (!Client) {
+        throw new Error(`${format}: export ${client} is missing`);
+      }
+      const instance = new Client({
         appId: 'smoke',
         project: 'p',
         oidcTokenProvider: async () => 't',
       });
-      if (
-        !client.version?.startsWith(`${version}`) &&
-        !String(client.version).includes(version)
-      ) {
-        // `version` is protected in TS but readable at runtime.
+      // `version` is protected in TypeScript but readable at runtime.
+      if (instance.version !== expected) {
         throw new Error(
-          `unexpected client version ${client.version}, expected ${version}`
+          `${format}: client version ${instance.version}, expected ${expected}`
         );
       }
     }
-    console.log(
-      `ok ${name}: ${Object.keys(esm).length} ESM / ${Object.keys(cjs).length} CJS exports`
-    );
+    console.log(`ok ${name}@${expected}: ESM and CJS`);
   } catch (e) {
     failed = true;
     console.error(`FAIL ${name}: ${e.message}`);
