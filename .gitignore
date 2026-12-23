@@ -19,3 +19,4 @@ tmp/*
 .envrc
 .direnv/
 .yarn/install-state.gz
+.worktrees/

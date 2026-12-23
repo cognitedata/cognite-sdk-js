@@ -36,6 +36,13 @@ export class RawAPI extends BaseResourceAPI<RawDB> {
   }
 
   /**
+   * @hidden
+   */
+  protected getDateProps() {
+    return this.pickDateProps(['items'], ['createdTime']);
+  }
+
+  /**
    * [Create databases](https://doc.cognitedata.com/api/v1/#operation/createDBs)
    *
    * ```js
