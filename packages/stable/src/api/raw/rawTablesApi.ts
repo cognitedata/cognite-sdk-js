@@ -12,6 +12,13 @@ import type {
 } from '../../types';
 
 export class RawTablesAPI extends BaseResourceAPI<RawDBTable> {
+  /**
+   * @hidden
+   */
+  protected getDateProps() {
+    return this.pickDateProps(['items'], ['createdTime']);
+  }
+
   public async create(
     databaseName: string,
     items: RawDBTableName[],
