@@ -1,6 +1,8 @@
 // Copyright 2020 Cognite AS
 
-import { beforeEach, describe, expect, test } from 'vitest';
+import { gzipSync } from 'node:zlib';
+import { Response } from 'cross-fetch';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import nock from 'nock';
 import { BasicHttpClient, HttpResponseType } from './basicHttpClient';
@@ -79,6 +81,39 @@ describe('BasicHttpClient', () => {
       nock(baseUrl).get('/').reply(200, '');
       const response = await client.get('/');
       expect(response.data).toEqual('');
+    });
+
+    test('handle plain text fallback when json parsing fails', async () => {
+      nock(baseUrl).get('/').reply(200, 'plain text');
+      const response = await client.get('/');
+      expect(response.data).toEqual('plain text');
+    });
+
+    test('parse json without cloning response stream', async () => {
+      const cloneSpy = vi.spyOn(Response.prototype, 'clone');
+      const payload = { items: [{ id: 1 }, { id: 2 }] };
+      const gzipped = gzipSync(JSON.stringify(payload));
+      nock(baseUrl).get('/').reply(200, gzipped, {
+        'Content-Encoding': 'gzip',
+        'Transfer-Encoding': 'chunked',
+      });
+      try {
+        const response = await client.get('/');
+        expect(response.data).toEqual(payload);
+        expect(cloneSpy).not.toHaveBeenCalled();
+      } finally {
+        cloneSpy.mockRestore();
+      }
+    });
+
+    test('preserve falsy json values instead of falling back to text', async () => {
+      nock(baseUrl).get('/false').reply(200, 'false');
+      nock(baseUrl).get('/zero').reply(200, '0');
+      nock(baseUrl).get('/null').reply(200, 'null');
+
+      expect((await client.get('/false')).data).toBe(false);
+      expect((await client.get('/zero')).data).toBe(0);
+      expect((await client.get('/null')).data).toBeNull();
     });
 
     test('handle query params', async () => {

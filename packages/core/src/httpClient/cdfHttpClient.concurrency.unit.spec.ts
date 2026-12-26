@@ -46,13 +46,13 @@ describe('CDFHttpClient concurrency limiting', () => {
     const client = createClient();
     const results = [client.post(query), client.post(query)];
     await setImmediate();
-    const body = Promise.withResolvers<unknown>();
+    const body = Promise.withResolvers<string>();
     const response = new Response();
-    vi.spyOn(response, 'json').mockReturnValue(body.promise);
+    vi.spyOn(response, 'text').mockReturnValue(body.promise);
     requests[0].resolve(response);
     await setImmediate();
     expect(requests).toHaveLength(1);
-    body.resolve({ items: [] });
+    body.resolve(JSON.stringify({ items: [] }));
     await results[0];
     await setImmediate();
     expect(requests).toHaveLength(2);
