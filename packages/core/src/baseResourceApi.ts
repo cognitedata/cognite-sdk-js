@@ -21,11 +21,6 @@ import type {
 } from './types';
 import { applyIfApplicable, promiseAllWithData } from './utils';
 
-type WrappedHttpCall = <ResponseType>(
-  path: string,
-  options?: HttpRequestOptions
-) => Promise<HttpResponse<ResponseType>>;
-
 /** @hidden */
 export abstract class BaseResourceAPI<ResponseType> {
   protected get listGetUrl() {
@@ -68,9 +63,9 @@ export abstract class BaseResourceAPI<ResponseType> {
   }
 
   protected readonly dateParser: DateParser;
-  protected get: WrappedHttpCall;
-  protected post: WrappedHttpCall;
-  protected put: WrappedHttpCall;
+  protected get: HttpCall;
+  protected post: HttpCall;
+  protected put: HttpCall;
 
   /** @hidden */
   constructor(
