@@ -152,6 +152,11 @@ export default class CogniteClient extends CogniteClientStable {
 }
 ```
 
+The `declare` keyword is needed because `initAPIs()` runs in the base constructor. Without it, a
+project that targets ES2022 or later resets `coolThingApi` to `undefined` right after it is set.
+In JavaScript, leave out the field declaration instead. With Babel 7, turn on the
+`allowDeclareFields` option of the TypeScript preset.
+
 The resulting CogniteClient now contains all API classes from stable, as well as our new API class.
 When you create API classes, they should be exported in `index.ts`, along with any types used by
 the API class.
