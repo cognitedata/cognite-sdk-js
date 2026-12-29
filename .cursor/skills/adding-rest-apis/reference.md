@@ -234,7 +234,7 @@ import { WidgetsAPI } from './api/widgets/widgetsApi';
     return accessApi(this.widgetsApi);
   }
 
-  private widgetsApi?: WidgetsAPI;
+  private declare widgetsApi?: WidgetsAPI;
 
   // inside initAPIs():
     this.widgetsApi = this.apiFactory(WidgetsAPI, 'widgets');
