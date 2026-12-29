@@ -137,7 +137,7 @@ import { accessApi } from '@cognite/sdk-core';
 
 export default class CogniteClient extends CogniteClientStable {
 
-    private coolThingApi?: CoolThingAPI;
+    private declare coolThingApi?: CoolThingAPI;
 
     protected initAPIs() {
         super.initAPIs();
@@ -207,7 +207,7 @@ class CogniteClientCleaned extends CogniteClientStable {
 
 export default class CogniteClient extends CogniteClientCleaned {
 
-    private timeSeriesApi?: TimeSeriesAPI;
+    private declare timeSeriesApi?: TimeSeriesAPI;
     protected initAPIs() {
         super.initAPIs();
         this.timeSeriesApiBeta = this.apiFactory(TimeSeriesAPI, 'timeseries');
@@ -265,7 +265,7 @@ import { BasicHttpClient } from '@cognite/sdk-core';
 
 export default class CogniteClient extends CogniteClientStable {
 
-    private openDoor?: (name: string) => Promise<boolean>;
+    private declare openDoor?: (name: string) => Promise<boolean>;
 
     protected initAPIs() {
         super.initAPIs();
