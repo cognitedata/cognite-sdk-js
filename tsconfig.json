@@ -1,6 +1,10 @@
 {
   "extends": "./tsconfig.common",
   "compilerOptions": {
+    // The sources work without this (see yarn test:class-fields). It keeps the
+    // published bundles the same for people who extend the SDK, also if the
+    // target is raised to es2022 or later.
+    "useDefineForClassFields": false,
     "skipLibCheck": true,
     "declarationDir": "dist",
     "outDir": "dist"
