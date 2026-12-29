@@ -166,7 +166,7 @@ Create `packages/<pkg>/src/api/<resource>/<resource>Api.ts` with a class
 Make these four edits; [reference.md](reference.md) shows each one:
 
 1. In `cogniteClient.ts`, add the import, a public getter that returns
-   `accessApi(this.xApi)`, a private optional field, and
+   `accessApi(this.xApi)`, a `private declare` optional field, and
    `this.xApi = this.apiFactory(XAPI, '<resource path>')` in `initAPIs()`.
    Keep the order of the existing entries.
 2. In `index.ts`, add `export { XAPI } from './api/<resource>/<resource>Api';`

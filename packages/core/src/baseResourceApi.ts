@@ -63,6 +63,9 @@ export abstract class BaseResourceAPI<ResponseType> {
   }
 
   protected readonly dateParser: DateParser;
+  protected get: HttpCall;
+  protected post: HttpCall;
+  protected put: HttpCall;
 
   /** @hidden */
   constructor(
@@ -70,6 +73,11 @@ export abstract class BaseResourceAPI<ResponseType> {
     private readonly httpClient: CDFHttpClient,
     private map: MetadataMap
   ) {
+    // Assigned here rather than as field initializers: with standard class-field
+    // semantics, initializers run before the parameter properties above are set.
+    this.get = this.requestWrapper(this.httpClient.get.bind(this.httpClient));
+    this.post = this.requestWrapper(this.httpClient.post.bind(this.httpClient));
+    this.put = this.requestWrapper(this.httpClient.put.bind(this.httpClient));
     this.dateParser = new DateParser(...this.getDateProps());
   }
 
@@ -123,16 +131,6 @@ export abstract class BaseResourceAPI<ResponseType> {
       };
     };
   }
-
-  protected get = this.requestWrapper(
-    this.httpClient.get.bind(this.httpClient)
-  );
-  protected post = this.requestWrapper(
-    this.httpClient.post.bind(this.httpClient)
-  );
-  protected put = this.requestWrapper(
-    this.httpClient.put.bind(this.httpClient)
-  );
 
   protected async createEndpoint<RequestType>(
     items: RequestType[],

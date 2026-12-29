@@ -34,11 +34,11 @@ class CogniteClientCleaned extends CogniteClientStable {
  * @param options Client options
  */
 export default class CogniteClient extends CogniteClientCleaned {
-  private alertsApi?: AlertsAPI;
-  private integrationsApi?: IntegrationsAPI;
-  private monitoringTasksApi?: MonitoringTasksAPI;
-  private signalsApi?: SignalsAPI;
-  private transformationsExternalDataApi?: TransformationsExternalDataAPI;
+  private declare alertsApi?: AlertsAPI;
+  private declare integrationsApi?: IntegrationsAPI;
+  private declare monitoringTasksApi?: MonitoringTasksAPI;
+  private declare signalsApi?: SignalsAPI;
+  private declare transformationsExternalDataApi?: TransformationsExternalDataAPI;
 
   public get alerts() {
     return accessApi(this.alertsApi);

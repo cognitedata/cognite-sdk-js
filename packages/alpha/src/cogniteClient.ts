@@ -17,16 +17,16 @@ declare const __PACKAGE_VERSION__: string;
 const version = __PACKAGE_VERSION__;
 
 export default class CogniteClientAlpha extends CogniteClientStable {
-  private simulatorsApi?: SimulatorsAPI;
-  private limitsApi?: LimitsAPI;
-  private meteringApi?: MeteringAPI;
-  private workflowsAlphaApi?: WorkflowsAPI;
-  private workflowVersionsApi?: WorkflowVersionsAPI;
-  private workflowExecutionsApi?: WorkflowExecutionsAPI;
-  private workflowTriggersApi?: WorkflowTriggersAPI;
-  private transformationsExternalDataApi?: TransformationsExternalDataAPI;
-  private dataDomainsApi?: DataDomainsAPI;
-  private rawProfilerApi?: RawProfilerAPI;
+  private declare simulatorsApi?: SimulatorsAPI;
+  private declare limitsApi?: LimitsAPI;
+  private declare meteringApi?: MeteringAPI;
+  private declare workflowsAlphaApi?: WorkflowsAPI;
+  private declare workflowVersionsApi?: WorkflowVersionsAPI;
+  private declare workflowExecutionsApi?: WorkflowExecutionsAPI;
+  private declare workflowTriggersApi?: WorkflowTriggersAPI;
+  private declare transformationsExternalDataApi?: TransformationsExternalDataAPI;
+  private declare dataDomainsApi?: DataDomainsAPI;
+  private declare rawProfilerApi?: RawProfilerAPI;
 
   public get limits() {
     return accessApi(this.limitsApi);
