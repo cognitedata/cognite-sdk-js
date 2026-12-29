@@ -142,6 +142,9 @@ jobs:
       - name: Smoke test built packages in plain Node
         run: yarn smoke-node
 
+      - name: Smoke test sources with standard class fields
+        run: yarn smoke-class-fields
+
       - name: Test
         run: |
           if [ "${{ github.event_name }}" == "pull_request" ]; then
