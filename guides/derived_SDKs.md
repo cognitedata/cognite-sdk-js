@@ -193,21 +193,18 @@ export class TimeSeriesAPI extends TimeSeriesAPIStable {
 ```
 
 Then we need to use this new `TimeSeriesAPI` in the client. It's not enough to
-give it the same name. We must re-define the `timeseries` field to return an instance
-of our new class. The problem is that stable's `CogniteClient.timeseries` already has a defined type.
-Subclasses normally can't broaden the type of fields. We do however have a trick:
+give it the same name. We must override the `timeseries` getter to return an instance
+of our new class. TypeScript accepts the new return type because our class extends the stable one.
 ```ts
 import { CogniteClient as CogniteClientStable } from '@cognite/sdk';
+import { accessApi } from '@cognite/sdk-core';
 import { TimeSeriesAPI } from './api/timeSeries/timeSeriesApi';
 
-class CogniteClientCleaned extends CogniteClientStable {
-    // Remove type restriction on timeseries
-    timeseries: any;
-}
+export default class CogniteClient extends CogniteClientStable {
 
-export default class CogniteClient extends CogniteClientCleaned {
+    // Stable already has a private field called timeSeriesApi, so use another name.
+    private declare timeSeriesApiBeta?: TimeSeriesAPI;
 
-    private declare timeSeriesApi?: TimeSeriesAPI;
     protected initAPIs() {
         super.initAPIs();
         this.timeSeriesApiBeta = this.apiFactory(TimeSeriesAPI, 'timeseries');
@@ -218,10 +215,6 @@ export default class CogniteClient extends CogniteClientCleaned {
     }
 }
 ```
-
-Typescript always allows the `any` type to be used, which weakens the type of `timeseries` in `CogniteClientCleaned`.
-We can then override that class again, and specify the correct strict type.
-IDEs now understand that the `timeseries` field has the new type, and gives correct suggestions.
 
 It is now very important to export this new `TimeSeriesAPI` in `index.ts`:
 ```ts
